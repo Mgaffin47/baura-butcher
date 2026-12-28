@@ -180,7 +180,7 @@
           <button class="blade-btn play" onclick="openChapterSelect()"><span class="btn-main-lbl">▶ JOGAR</span><span class="btn-sub">CAPÍTULOS &amp; ESTÁGIOS</span></button>
           <button class="blade-btn tutorial" onclick="startVirtualTutorial()"><span class="btn-main-lbl">🖥️ TUTORIAL</span><span class="btn-sub">SIMULAÇÃO AO VIVO</span></button>
           <button class="blade-btn changelog" onclick="openCompendium()"><span class="btn-main-lbl">📜 CHANGELOG</span><span class="btn-sub">CARTAS • CHEFES • REGRAS</span></button>
-          <button class="blade-btn" onclick="openSettingsScreen('screen-menu')"><span class="btn-main-lbl">⚙️ CONFIGURAÇÕES</span><span class="btn-sub">ÁUDIO • SANGUE • VÍDEO</span></button>
+          <button class="blade-btn" onclick="openSettingsScreen('screen-menu')"><span class="btn-main-lbl">⚙️ CONFIGURAÇÕES</span><span class="btn-sub">MÚSICA • ÁUDIO • VÍDEO</span></button>
         </div>
       </div>
       <div class="menu-butcher-hero" id="menu-butcher-hero"></div>
@@ -237,9 +237,23 @@
     <div class="settings-panel">
       <div class="settings-head"><h2>⚙️ CONFIGURAÇÕES DO SISTEMA</h2><button class="btn-top" onclick="closeSettingsScreen()" style="padding:7px 14px;">✔ Voltar</button></div>
       <div class="settings-group">
+        <h3>🎵 Música de Fundo</h3>
+        <div class="setting-row"><div class="setting-info"><strong>Música Ambiente</strong><small>Toca as faixas da pasta escolhida em sequência aleatória contínua.</small></div><div class="segmented-btns"><button class="seg-btn" id="cfg-music-on" onclick="setCfg('musicEnabled',true)">ON</button><button class="seg-btn" id="cfg-music-off" onclick="setCfg('musicEnabled',false)">OFF</button></div></div>
+        <div class="setting-row"><div class="setting-info"><strong>Volume da Música (<span id="cfg-mvol-label">60%</span>)</strong><small>Volume independente dos efeitos sonoros.</small></div><input type="range" id="cfg-music-volume" min="0" max="100" value="60" oninput="setCfg('musicVolume',Number(this.value))"></div>
+        <div class="setting-row"><div class="setting-info"><strong>Estilo da Trilha Sonora</strong><small>Escolha qual pasta de músicas tocará no fundo do jogo.</small></div><div class="segmented-btns"><button class="seg-btn" id="cfg-mcat-melancolicas" onclick="setCfg('musicCategory','melancolicas')">🌧️ Melancólicas</button><button class="seg-btn" id="cfg-mcat-aura" onclick="setCfg('musicCategory','aura')">🔮 Aura</button><button class="seg-btn" id="cfg-mcat-normais" onclick="setCfg('musicCategory','normais')">🎧 Normais</button></div></div>
+        <div class="setting-row">
+          <div class="setting-info"><strong id="cfg-music-now" style="font-size:.82rem;color:#e2e8f0;">Aguardando interação...</strong><small>Ao terminar uma música, outra aleatória da mesma pasta inicia automaticamente.</small></div>
+          <div class="segmented-btns">
+            <button class="seg-btn" onclick="MusicPlayer.nextTrack();AudioFX.click()" title="Pular para outra faixa aleatória">⏭️ Próxima</button>
+            <button class="seg-btn" onclick="document.getElementById('music-folder-input').click();AudioFX.click()" title="Selecionar manualmente uma pasta de músicas no seu PC para este estilo">📂 Carregar Pasta</button>
+            <input type="file" id="music-folder-input" webkitdirectory multiple accept="audio/*" style="display:none" onchange="handleLocalMusicFolder(this)">
+          </div>
+        </div>
+      </div>
+      <div class="settings-group">
         <h3>🔊 Áudio &amp; Som</h3>
         <div class="setting-row"><div class="setting-info"><strong>Efeitos Sonoros (Web Audio)</strong><small>Ativa ou silencia cortes, disparos, aura e hover do menu.</small></div><div class="segmented-btns"><button class="seg-btn" id="cfg-sound-on" onclick="setCfg('soundEnabled',true)">ON</button><button class="seg-btn" id="cfg-sound-off" onclick="setCfg('soundEnabled',false)">OFF</button></div></div>
-        <div class="setting-row"><div class="setting-info"><strong>Volume Geral (<span id="cfg-vol-label">80%</span>)</strong><small>Intensidade sonora dos efeitos sintetizados.</small></div><input type="range" id="cfg-volume" min="0" max="100" value="80" oninput="setCfg('volume',Number(this.value))"></div>
+        <div class="setting-row"><div class="setting-info"><strong>Volume dos Efeitos (<span id="cfg-vol-label">80%</span>)</strong><small>Intensidade sonora dos efeitos sintetizados.</small></div><input type="range" id="cfg-volume" min="0" max="100" value="80" oninput="setCfg('volume',Number(this.value))"></div>
       </div>
       <div class="settings-group">
         <h3>🩸 Sangue &amp; Censura Visual</h3>
@@ -314,8 +328,138 @@
 <div id="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal-box"><div class="modal-head"><h3 id="modal-title">Baralho</h3><button class="btn-top" onclick="closeModal()">✖ Fechar</button></div><div class="modal-body" id="modal-body"></div></div></div>
 
 <script>
-const settings={soundEnabled:true,volume:80,bloodLevel:'normal',censuraOn:false,tutorialSpeed:'slow',screenShake:true,particles:'high',combatSpeed:'normal',tooltips:true};
+const settings={soundEnabled:true,volume:80,musicEnabled:true,musicVolume:60,musicCategory:'normais',bloodLevel:'normal',censuraOn:false,tutorialSpeed:'slow',screenShake:true,particles:'high',combatSpeed:'normal',tooltips:true};
 let settingsReturnScreen='screen-menu';
+
+const MUSIC_FOLDERS={
+  melancolicas:'musicas/melancolicas/',
+  aura:'musicas/aura/',
+  normais:'musicas/normais/'
+};
+
+const MUSIC_LIBRARY={
+  melancolicas:['P1.mp3','P2.mp3','P3.mp3'],
+  aura:['A1.mp3','A2.mp3','A3.mp3','A4.mp3','A5.mp3'],
+  normais:['N1.mp3','N2.mp3','N3.mp3']
+};
+
+const MusicPlayer=(()=>{
+  const audio=new Audio();
+  audio.preload='auto';
+  let currentCategory=settings.musicCategory;
+  let currentTrack=null;
+  let startedByUser=false;
+  let errorCountInRow=0;
+  const customTracks={melancolicas:[],aura:[],normais:[]};
+
+  function getTracksForCategory(cat){
+    if(customTracks[cat]&&customTracks[cat].length>0)return customTracks[cat];
+    const base=MUSIC_FOLDERS[cat]||'';
+    return(MUSIC_LIBRARY[cat]||[]).map(file=>({name:file,url:base+encodeURIComponent(file)}));
+  }
+  function pickRandomTrack(cat){
+    const list=getTracksForCategory(cat);
+    if(!list.length)return null;
+    if(list.length===1)return list[0];
+    const pool=currentTrack?list.filter(t=>t.url!==currentTrack.url):list;
+    return pool[Math.floor(Math.random()*pool.length)];
+  }
+  function applyVolume(){
+    audio.volume=settings.musicEnabled?Math.max(0,Math.min(1,settings.musicVolume/100)):0;
+  }
+  function updateStatusUI(msgOverride=null){
+    const lbl=document.getElementById('cfg-music-now');
+    if(!lbl)return;
+    if(msgOverride){lbl.textContent=msgOverride;return}
+    const list=getTracksForCategory(settings.musicCategory);
+    if(!settings.musicEnabled)lbl.textContent='Música desativada';
+    else if(!list.length)lbl.textContent=`Nenhuma faixa em ${MUSIC_FOLDERS[settings.musicCategory]}`;
+    else if(currentTrack)lbl.textContent=`Tocando: ${currentTrack.name}`;
+    else lbl.textContent='Aguardando interação para iniciar...';
+  }
+  function playTrack(track){
+    if(!track){audio.pause();currentTrack=null;updateStatusUI();return}
+    currentTrack=track;
+    audio.src=track.url;
+    applyVolume();
+    if(settings.musicEnabled&&startedByUser){
+      const p=audio.play();
+      if(p&&p.catch)p.catch(()=>{});
+    }
+    updateStatusUI();
+  }
+  function playRandomFromCurrent(){
+    if(!settings.musicEnabled){audio.pause();updateStatusUI();return}
+    const list=getTracksForCategory(settings.musicCategory);
+    if(!list.length){audio.pause();currentTrack=null;updateStatusUI();return}
+    playTrack(pickRandomTrack(settings.musicCategory));
+  }
+
+  audio.addEventListener('ended',()=>{errorCountInRow=0;playRandomFromCurrent()});
+  audio.addEventListener('error',()=>{
+    const list=getTracksForCategory(settings.musicCategory);
+    const failedName=currentTrack?currentTrack.name:'arquivo';
+    errorCountInRow++;
+    if(errorCountInRow<list.length)playRandomFromCurrent();
+    else updateStatusUI(`Erro ao carregar "${failedName}" em ${MUSIC_FOLDERS[settings.musicCategory]}`);
+  });
+
+  function unlock(){
+    if(!startedByUser){
+      startedByUser=true;
+      if(settings.musicEnabled){
+        if(!currentTrack||currentCategory!==settings.musicCategory){
+          currentCategory=settings.musicCategory;
+          playRandomFromCurrent();
+        }else if(audio.paused){
+          applyVolume();
+          const p=audio.play();
+          if(p&&p.catch)p.catch(()=>{});
+        }
+      }
+    }
+  }
+  window.addEventListener('pointerdown',unlock,{passive:true});
+  window.addEventListener('keydown',unlock,{passive:true});
+
+  return{
+    setCategory(cat){
+      settings.musicCategory=cat;
+      currentCategory=cat;
+      errorCountInRow=0;
+      if(startedByUser&&settings.musicEnabled)playRandomFromCurrent();
+      else{currentTrack=pickRandomTrack(cat);updateStatusUI()}
+    },
+    setEnabled(val){
+      settings.musicEnabled=val;
+      applyVolume();
+      if(!val){audio.pause();updateStatusUI()}
+      else if(startedByUser){
+        if(!currentTrack)playRandomFromCurrent();
+        else{const p=audio.play();if(p&&p.catch)p.catch(()=>{});updateStatusUI()}
+      }else updateStatusUI();
+    },
+    setVolume(val){settings.musicVolume=val;applyVolume()},
+    nextTrack(){errorCountInRow=0;startedByUser=true;playRandomFromCurrent()},
+    loadFilesForCategory(cat,fileList){
+      const files=Array.from(fileList).filter(f=>/\.(mp3|ogg|wav|m4a|flac|aac|webm)$/i.test(f.name)||f.type.startsWith('audio/'));
+      if(!files.length)return 0;
+      customTracks[cat].forEach(t=>{if(t.isBlob)URL.revokeObjectURL(t.url)});
+      customTracks[cat]=files.map(f=>({name:f.name,url:URL.createObjectURL(f),isBlob:true}));
+      if(cat===settings.musicCategory){errorCountInRow=0;startedByUser=true;playRandomFromCurrent()}
+      return files.length;
+    },
+    refreshUI:updateStatusUI
+  };
+})();
+
+function handleLocalMusicFolder(input){
+  if(!input.files||!input.files.length)return;
+  const count=MusicPlayer.loadFilesForCategory(settings.musicCategory,input.files);
+  if(count===0)alert('Nenhum arquivo de áudio (.mp3, .ogg, .wav, .m4a) encontrado nessa pasta.');
+  input.value='';
+}
+
 const MENU_TIPS=[
   '💡 A <strong>Barreira Invisível</strong> absorve dano antes do HP e <strong>reflete dano</strong> contra inimigos armados.',
   '💡 Ao encerrar o turno, há <strong>10% / 5% de chance</strong> de receber cartas de <strong>Vida</strong> e <strong>1.5%</strong> de invocar uma <strong>Aura Suprema</strong>.',
@@ -337,11 +481,25 @@ function getSpeedFactor(){return settings.combatSpeed==='fast'?.45:1}
 function openSettingsScreen(ret){AudioFX.click();settingsReturnScreen=ret||'screen-menu';syncSettingsUI();showScreen('screen-settings')}
 function closeSettingsScreen(){AudioFX.click();showScreen(settingsReturnScreen);if(settingsReturnScreen==='screen-combat'&&state.combat)renderCombat()}
 function setCfg(k,v){
-  settings[k]=v;if(k==='soundEnabled')AudioFX.setEnabled(v);if(k==='volume')AudioFX.setMasterVolume(v/100);
-  if(k==='censuraOn')state.censuraOn=v;if(k==='particles')rebuildCosmicParticles();if(k==='tutorialSpeed')syncTutorialSpeedButtons();
-  if(k!=='volume')AudioFX.click();syncSettingsUI();
+  settings[k]=v;
+  if(k==='soundEnabled')AudioFX.setEnabled(v);
+  if(k==='volume')AudioFX.setMasterVolume(v/100);
+  if(k==='musicEnabled')MusicPlayer.setEnabled(v);
+  if(k==='musicVolume')MusicPlayer.setVolume(v);
+  if(k==='musicCategory')MusicPlayer.setCategory(v);
+  if(k==='censuraOn')state.censuraOn=v;
+  if(k==='particles')rebuildCosmicParticles();
+  if(k==='tutorialSpeed')syncTutorialSpeedButtons();
+  if(k!=='volume'&&k!=='musicVolume')AudioFX.click();
+  syncSettingsUI();
 }
 function syncSettingsUI(){
+  document.getElementById('cfg-music-on').classList.toggle('active-purple',settings.musicEnabled);
+  document.getElementById('cfg-music-off').classList.toggle('active',!settings.musicEnabled);
+  document.getElementById('cfg-music-volume').value=settings.musicVolume;
+  document.getElementById('cfg-mvol-label').textContent=`${settings.musicVolume}%`;
+  ['melancolicas','aura','normais'].forEach(c=>document.getElementById(`cfg-mcat-${c}`).classList.toggle('active-purple',settings.musicCategory===c));
+  MusicPlayer.refreshUI();
   document.getElementById('cfg-sound-on').classList.toggle('active',settings.soundEnabled);
   document.getElementById('cfg-sound-off').classList.toggle('active',!settings.soundEnabled);
   document.getElementById('cfg-volume').value=settings.volume;document.getElementById('cfg-vol-label').textContent=`${settings.volume}%`;
@@ -562,7 +720,7 @@ function renderCompendiumBody(){
   }else if(currentCompTab==='enemies'){
     body.innerHTML=`<div class="enemies-comp-grid">${ENEMIES_COMPENDIUM.map(e=>`<div class="enemy-comp-box"><div class="e-pic">${getEnemySVG(e.kind)}</div><div><h4>${e.name}</h4><span style="font-size:.72rem;font-weight:800;color:#fda4af;">${e.tier}</span><p>${e.desc}</p></div></div>`).join('')}</div>`;
   }else{
-    body.innerHTML=`<div class="changelog-entry"><h4>v1.6 — Polimento de Áudio &amp; Menu Limpo</h4><ul><li>Removida a barra sólida e o botão do rodapé do menu; as dicas passam suavemente flutuando.</li><li>Hover sonoro em botões restrito apenas ao Menu Principal; volume dos efeitos amplificado com compressor.</li></ul></div><div class="changelog-entry"><h4>v1.5 — Estímulos Sonoros &amp; Topo Minimalista</h4><ul><li>Topo minimalista apenas com seta de voltar e desenhos SVG de Vida/Deck in-game.</li><li>Novos efeitos sonoros (whoosh nas cartas da mão, cura, sangramento, reflexão, debuff, alerta, Aura Suprema, vitória e derrota).</li></ul></div><div class="changelog-entry"><h4>v1.4 — Compêndio, Raridades &amp; Cartas Especiais</h4><ul><li>Preview de todas as 38 cartas por raridade, explicação de tipos e ficha de inimigos/chefes.</li><li>Classe <strong>Aura Suprema</strong> (1.5%/turno) e cartas de <strong>Vida</strong> (10% e 5%).</li></ul></div>`;
+    body.innerHTML=`<div class="changelog-entry"><h4>v1.7 — Sistema de Trilha Sonora por Pastas</h4><ul><li>Adicionada seleção de estilo musical nas Configurações: <strong>Melancólicas</strong> (P1-P3), <strong>Aura</strong> (A1-A3) e <strong>Normais</strong> (N1-N3).</li><li>Reprodução contínua em loop aleatório sem repetir a mesma faixa em sequência, com controle de volume independente.</li></ul></div><div class="changelog-entry"><h4>v1.6 — Polimento de Áudio &amp; Menu Limpo</h4><ul><li>Removida a barra sólida e o botão do rodapé do menu; as dicas passam suavemente flutuando.</li><li>Hover sonoro em botões restrito apenas ao Menu Principal; volume dos efeitos amplificado com compressor.</li></ul></div><div class="changelog-entry"><h4>v1.5 — Estímulos Sonoros &amp; Topo Minimalista</h4><ul><li>Topo minimalista apenas com seta de voltar e desenhos SVG de Vida/Deck in-game.</li><li>Novos efeitos sonoros (whoosh nas cartas da mão, cura, sangramento, reflexão, debuff, alerta, Aura Suprema, vitória e derrota).</li></ul></div><div class="changelog-entry"><h4>v1.4 — Compêndio, Raridades &amp; Cartas Especiais</h4><ul><li>Preview de todas as 38 cartas por raridade, explicação de tipos e ficha de inimigos/chefes.</li><li>Classe <strong>Aura Suprema</strong> (1.5%/turno) e cartas de <strong>Vida</strong> (10% e 5%).</li></ul></div>`;
   }
 }
 
