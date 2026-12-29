@@ -6,31 +6,29 @@
 <title>BAURA BUTCHER — Roguelike Deckbuilder</title>
 <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body class="theme-noir menu-layout-classic">
 <div id="bg-layer"></div>
-<svg id="vector-arena-bg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
-  <defs>
-    <linearGradient id="bgSteel" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1d222d" stop-opacity=".65"/><stop offset="100%" stop-color="#090b0f" stop-opacity=".9"/></linearGradient>
-    <pattern id="hazardPat" width="36" height="20" patternUnits="userSpaceOnUse" patternTransform="skewX(-30)"><rect width="18" height="20" fill="#eab308" opacity=".16"/><rect x="18" width="18" height="20" fill="#09090b" opacity=".5"/></pattern>
-  </defs>
-  <path d="M980 40 L1035 160 L995 250 L1055 370 L1015 470" fill="none" stroke="#9d4edd" stroke-width="4" opacity=".25"/>
-  <path d="M980 40 L1035 160 L995 250 L1055 370 L1015 470" fill="none" stroke="#e9d5ff" stroke-width="1.2" opacity=".4"/>
-  <rect x="65" y="0" width="54" height="900" fill="url(#bgSteel)" opacity=".45"/>
-  <rect x="1480" y="0" width="54" height="900" fill="url(#bgSteel)" opacity=".45"/>
-  <polygon points="0,0 1600,0 1600,52 1520,88 80,88 0,52" fill="#12151d" opacity=".75"/>
-  <line x1="0" y1="88" x2="1600" y2="88" stroke="#363e4f" stroke-width="2"/>
-  <g stroke="#4b5563" stroke-width="2.5" fill="none" opacity=".35">
-    <path d="M220 88 V190 M215 105 A5 9 0 1 0 225 105 M215 130 A5 9 0 1 0 225 130 M215 155 A5 9 0 1 0 225 155"/>
-    <path d="M1380 88 V220 M1375 110 A5 9 0 1 0 1385 110 M1375 138 A5 9 0 1 0 1385 138 M1375 166 A5 9 0 1 0 1385 166"/>
-  </g>
-  <polygon points="0,680 1600,680 1600,900 0,900" fill="#0b0d12" opacity=".82"/>
-  <rect x="0" y="680" width="1600" height="14" fill="url(#hazardPat)"/>
-  <line x1="0" y1="680" x2="1600" y2="680" stroke="#475569" stroke-width="2"/>
-  <path d="M1080 735 Q1130 725 1160 742 Q1125 752 1080 735 Z" fill="#7f1d1d" opacity=".28"/>
-</svg>
+<svg id="vector-arena-bg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"></svg>
+<div id="theme-texture-overlay"></div>
 <div id="blood-vignette"></div>
+<div id="tension-max-vignette"></div>
 <canvas id="cosmic-canvas"></canvas>
 <canvas id="fx-canvas"></canvas>
+
+<div id="tension-max-callout" aria-hidden="true">
+  <div class="tmc-ring"></div>
+  <div class="tmc-kicker">AURA CRÍTICA • LIMITE ROMPIDO</div>
+  <div class="tmc-title">TENSÃO 100%</div>
+  <div class="tmc-sub">SEDE DE SANGUE ATIVADA</div>
+</div>
+
+<div id="out-of-options-overlay">
+  <div class="ooo-box">
+    <div class="ooo-tag">BARALHO ESGOTADO • 0 CARTAS RESTANTES</div>
+    <h2 class="ooo-title">Você ficou sem opções e foi MOLESTAD...</h2>
+    <p class="ooo-sub">Todas as suas cartas foram exauridas ou seladas (10/10) nesta fase.</p>
+  </div>
+</div>
 
 <svg id="tutorial-arrows-svg">
   <defs>
@@ -42,12 +40,16 @@
 <div id="vm-cursor"><svg viewBox="0 0 36 36"><polygon points="4,2 30,16 17,19 22,32 16,34 11,21 4,28" fill="#fff" stroke="#c77dff" stroke-width="2.5"/></svg></div>
 <div id="tutorial-callout"><div class="tut-step-tag"><span id="tut-step-tag">SIMULAÇÃO VM • PASSO 1/8</span><span id="tut-mode-label" style="color:#fbbf24;"></span></div><h4 id="tut-title">Bem-vindo</h4><p id="tut-text"></p><div class="tut-progress-track"><div class="tut-progress-fill" id="tut-progress-fill"></div></div></div>
 
+<div id="tutorial-chooser" class="tutorial-chooser" aria-hidden="true"><div class="tutorial-chooser-card"><div class="deck-tutorial-kicker">CENTRAL DE TREINAMENTO • BAURA BUTCHER</div><h2>O que deseja aprender?</h2><p>Escolha uma simulação guiada pela Máquina Virtual.</p><div class="tutorial-choice-grid"><button onclick="chooseGameTutorial()"><strong>⚔ TUTORIAL DO JOGO</strong><small>Combate, energia, tensão, inimigos, mapa e progressão.</small></button><button onclick="chooseDeckTutorial()"><strong>▤ TUTORIAL DO DECKBUILDER</strong><small>Montagem do baralho, custos, mochila, filtros e confirmação.</small></button></div><button class="btn-top" onclick="closeTutorialChooser()">Voltar</button></div></div>
+<div id="deck-vm-banner" class="tutorial-vm-banner deck-vm-banner"><div class="vm-badge"><span class="vm-dot"></span><span>MÁQUINA VIRTUAL — TREINO DO DECKBUILDER</span></div><div class="vm-controls"><div class="vm-speed-group"><span style="font-size:.7rem;color:#c4b5fd;font-weight:800;">Ritmo:</span><button class="vm-spd-btn" id="db-vm-spd-slow" onclick="setTutorialSpeed('slow')">Lento</button><button class="vm-spd-btn" id="db-vm-spd-normal" onclick="setTutorialSpeed('normal')">Normal</button><button class="vm-spd-btn" id="db-vm-spd-fast" onclick="setTutorialSpeed('fast')">Rápido</button><button class="vm-spd-btn" id="db-vm-spd-manual" onclick="setTutorialSpeed('manual')">Manual</button></div><button class="btn-top" id="db-vm-pause" onclick="toggleDeckTutorialPause()">Pausar</button><button class="btn-top" onclick="advanceDeckTutorialStep()">Próximo Passo</button><button class="btn-top active-censura" onclick="closeDeckBuilderTutorial()">Sair</button></div></div>
 <header id="topbar" class="hidden">
   <div class="top-left">
     <button class="back-arrow-btn" id="btn-top-back" onclick="handleTopBack()" title="Voltar"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M19 12H5M12 19l-7-7 7-7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div class="ingame-hud-group" id="ingame-hud-group">
       <div class="stat-pill hp" id="top-hp"><svg viewBox="0 0 28 28" width="18" height="18"><path d="M14 24.5C14 24.5 3.5 17.8 3.5 10.2C3.5 6.8 6.1 4.2 9.3 4.2C11.4 4.2 13.1 5.3 14 6.9C14.9 5.3 16.6 4.2 18.7 4.2C21.9 4.2 24.5 6.8 24.5 10.2C24.5 17.8 14 24.5 14 24.5Z" fill="#dc2626" stroke="#fda4af" stroke-width="1.6"/><path d="M8.5 9.5C8.5 8 9.6 7 11 7" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".75"/></svg><span id="top-hp-val">60/60</span></div>
-      <div class="stat-pill deck" id="top-deck" title="Clique para ver seu baralho completo"><svg viewBox="0 0 28 28" width="19" height="19"><rect x="3" y="6" width="11" height="16" rx="1" transform="rotate(-12 8 14)" fill="#334155" stroke="#94a3b8" stroke-width="1.3"/><rect x="8.5" y="4" width="11" height="16" rx="1" fill="#1e1b4b" stroke="#c77dff" stroke-width="1.5"/><circle cx="14" cy="12" r="2" fill="#c77dff"/><rect x="13" y="6" width="11" height="16" rx="1" transform="rotate(10 18 14)" fill="#1e293b" stroke="#e2e8f0" stroke-width="1.4"/><line x1="15.5" y1="11" x2="21.5" y2="17" stroke="#ff384c" stroke-width="1.8"/></svg><span id="top-deck-val">Deck: 10</span></div>
+      <div class="stat-pill deck" id="top-deck" title="Clique para ver seu baralho completo (recomendado até 14 cartas)"><svg viewBox="0 0 28 28" width="19" height="19"><rect x="3" y="6" width="11" height="16" rx="1" transform="rotate(-12 8 14)" fill="#334155" stroke="#94a3b8" stroke-width="1.3"/><rect x="8.5" y="4" width="11" height="16" rx="1" fill="#1e1b4b" stroke="#c77dff" stroke-width="1.5"/><circle cx="14" cy="12" r="2" fill="#c77dff"/><rect x="13" y="6" width="11" height="16" rx="1" transform="rotate(10 18 14)" fill="#1e293b" stroke="#e2e8f0" stroke-width="1.4"/><line x1="15.5" y1="11" x2="21.5" y2="17" stroke="#ff384c" stroke-width="1.8"/></svg><span id="top-deck-val">Deck: 7/14</span></div>
+      <div class="stat-pill credits" id="top-credits" title="Créditos para gastar no Mercado Negro"><span id="ico-top-credits"></span><span id="top-credits-val">0</span></div>
+      <button class="stat-pill list-btn" id="top-list" onclick="openListModal()" title="Abrir A Lista / Registros do Setor e memórias"><span id="ico-top-list"></span><span id="top-list-val">A Lista (0/4)</span></button>
       <div class="stat-pill alert" id="top-alert" style="display:none;"><svg viewBox="0 0 24 24" width="16" height="16"><polygon points="12,3 22,20 2,20" fill="#f59e0b" stroke="#fef08a" stroke-width="1.5"/><line x1="12" y1="9" x2="12" y2="15" stroke="#000" stroke-width="2"/><circle cx="12" cy="17.8" r="1.2" fill="#000"/></svg><span>BASE EM ALERTA</span></div>
     </div>
   </div>
@@ -58,15 +60,28 @@
   <section id="screen-menu" class="screen active">
     <div class="menu-hero-layout">
       <div class="menu-left-col">
-        <div class="menu-logo-wrap"><div class="menu-logo-kicker">ROGUELIKE DECKBUILDER</div><h1 class="menu-logo-main">BAURA <span>BUTCHER</span></h1><div class="menu-slash-bar"></div><div class="menu-tagline">"Um corte para cada nome na lista."</div></div>
+        <div class="menu-logo-wrap">
+          <div class="menu-logo-kicker">ROGUELIKE DECKBUILDER</div>
+          <h1 class="menu-logo-main" id="menu-logo-main">BAURA <span>BUTCHER</span></h1>
+          <div class="menu-slash-bar"></div>
+          <div class="menu-tagline">"Um corte para cada nome na lista."</div>
+        </div>
         <div class="menu-btn-stack">
-          <button class="blade-btn play" onclick="openChapterSelect()"><span class="btn-main-lbl">▶ JOGAR</span><span class="btn-sub">CAPÍTULOS &amp; ESTÁGIOS</span></button>
-          <button class="blade-btn tutorial" onclick="startVirtualTutorial()"><span class="btn-main-lbl">🖥️ TUTORIAL</span><span class="btn-sub">SIMULAÇÃO AO VIVO</span></button>
-          <button class="blade-btn changelog" onclick="openCompendium()"><span class="btn-main-lbl">📜 CHANGELOG</span><span class="btn-sub">CARTAS • CHEFES • REGRAS</span></button>
-          <button class="blade-btn" onclick="openSettingsScreen('screen-menu')"><span class="btn-main-lbl">⚙️ CONFIGURAÇÕES</span><span class="btn-sub">MÚSICA • ÁUDIO • VÍDEO</span></button>
+          <button class="blade-btn play" onclick="openChapterSelect()"><span class="btn-main-lbl"><span id="ico-menu-play"></span> JOGAR</span></button>
+          <button class="blade-btn tutorial" onclick="openTutorialChooser()"><span class="btn-main-lbl"><span id="ico-menu-tut"></span> TUTORIAL</span></button>
+          <button class="blade-btn changelog" onclick="openCompendium()"><span class="btn-main-lbl"><span id="ico-menu-comp"></span> COMPÊNDIO</span></button>
+          <button class="blade-btn" onclick="openSettingsScreen('screen-menu')"><span class="btn-main-lbl"><span id="ico-menu-cfg"></span> CONFIGURAÇÕES</span></button>
         </div>
       </div>
-      <div class="menu-butcher-hero" id="menu-butcher-hero"></div>
+      <div class="menu-hero-panel">
+        <div class="menu-telemetry-hud">
+          <div class="mt-row"><span>SUJEITO // 01-B</span><span class="mt-dot">ATIVO</span></div>
+          <div class="mt-row"><span>ARMA</span><span>CUTELO DE AÇO</span></div>
+          <div class="mt-row"><span>ANOMALIA</span><span>AURA CÓSMICA</span></div>
+          <div class="mt-row"><span>DIRETRIZ</span><span>ELIMINAR A LISTA</span></div>
+        </div>
+        <div class="menu-butcher-hero" id="menu-butcher-hero"></div>
+      </div>
     </div>
     <div class="menu-tips-float"><div class="tip-text-box" id="menu-tip-text"></div></div>
   </section>
@@ -75,10 +90,12 @@
     <div class="compendium-shell vec-panel">
       <div class="comp-header">
         <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
-          <h2 style="margin:0;letter-spacing:1.5px;font-size:1.15rem;display:flex;align-items:center;gap:8px;"><span id="ico-comp-title"></span> COMPÊNDIO &amp; CHANGELOG</h2>
+          <h2 style="margin:0;letter-spacing:1.5px;font-size:1.15rem;display:flex;align-items:center;gap:8px;"><span id="ico-comp-title"></span> COMPÊNDIO &amp; ARQUIVO</h2>
           <div class="comp-tabs">
             <button class="comp-tab active" id="tab-btn-cards" onclick="switchCompTab('cards')"><span id="ico-tab-cards"></span> Cartas &amp; Raridades</button>
-            <button class="comp-tab" id="tab-btn-enemies" onclick="switchCompTab('enemies')"><span id="ico-tab-enemies"></span> Inimigos &amp; Chefes</button>
+            <button class="comp-tab" id="tab-btn-enemies" onclick="switchCompTab('enemies')"><span id="ico-tab-enemies"></span> Inimigos &amp; Classes</button>
+            <button class="comp-tab" id="tab-btn-meta" onclick="switchCompTab('meta')"><span id="ico-tab-meta"></span> Memórias &amp; Desbloqueios</button>
+            <button class="comp-tab" id="tab-btn-achievements" onclick="switchCompTab('achievements')"><span id="ico-tab-ach"></span> Conquistas</button>
             <button class="comp-tab" id="tab-btn-log" onclick="switchCompTab('log')"><span id="ico-tab-log"></span> Changelog</button>
           </div>
         </div>
@@ -92,26 +109,121 @@
     <div class="hub-container vec-panel">
       <div class="hub-header"><h2><span id="ico-chap-hdr"></span> SELECIONAR CAPÍTULO</h2></div>
       <div class="chapters-grid">
-        <div class="chapter-card unlocked" onclick="selectChapter1()">
-          <div><div class="chapter-art-banner" id="chap1-banner"></div><div class="chapter-num">CAPÍTULO 01 • DISPONÍVEL</div><h3 class="chapter-title">O Prólogo: A Lista de Vingança</h3></div>
-          <p class="chapter-desc">Invada o complexo industrial guardado por seguranças armados, o colosso blindado <strong>TLL-JITT</strong> e acerto de contas contra <strong>FINN</strong>.</p>
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;"><span style="font-size:.78rem;color:#fda4af;font-weight:800;">5 Estágios • 9 Tipos de Inimigos</span><button class="btn-primary" style="padding:8px 18px;font-size:.84rem;">ENTRAR</button></div>
+        <div class="chapter-card unlocked chap-1" onclick="selectChapter1()">
+          <div>
+            <div class="chapter-art-banner" id="chap1-banner"></div>
+            <div class="chapter-num">CAPÍTULO 01 • DISPONÍVEL</div>
+            <h3 class="chapter-title">O Prólogo: A Lista de Vingança</h3>
+          </div>
+          <p class="chapter-desc">Escolha um <strong>Preset</strong> ou monte de <strong>7 a 9 cartas</strong> (+ Mochila), sem relíquia inicial, e enfrente as linhas externas até o Elite <strong>TLL-JITT</strong> e <strong>FINN</strong>.</p>
+          <div class="chapter-card-foot">
+            <span style="font-size:.78rem;color:#fda4af;font-weight:800;">10 Paragens • Sem Relíquia Inicial</span>
+            <button class="btn-primary" style="padding:8px 18px;font-size:.84rem;">ENTRAR</button>
+          </div>
         </div>
-        <div class="chapter-card locked">
-          <div><div class="chapter-art-banner" id="chap2-banner"></div><div class="chapter-num" style="color:#64748b;">CAPÍTULO 02 • BLOQUEADO</div><h3 class="chapter-title" style="color:#94a3b8;">Arquivo Central — Setor 9</h3></div>
-          <p class="chapter-desc">Os nomes arrancados no interrogatório apontam para o subsolo corporativo. Conteúdo planejado para futuras atualizações.</p>
-          <div style="font-size:.78rem;color:#64748b;font-weight:800;display:flex;align-items:center;gap:6px;"><span id="ico-lock-chap2"></span> EM BREVE</div>
+        <div class="chapter-card locked chap-2" onclick="selectChapter2()">
+          <div>
+            <div class="chapter-art-banner" id="chap2-banner"></div>
+            <div class="chapter-num">CAPÍTULO 02 • BLOQUEADO</div>
+            <h3 class="chapter-title">Arquivo Central — Setor 9</h3>
+          </div>
+          <p class="chapter-desc">Desça ao subsolo corporativo. O Elite <strong>GUARDIÃO-09</strong> protege os arquivos sobre o <em>Projeto Véu Violeta</em> antes do confronto com o <strong>DIRETOR VORNE</strong>.</p>
+          <div class="chapter-card-foot">
+            <span class="chapter-lock-row"><span id="ico-lock-chap2"></span> <span class="chapter-status">CONCLUIR CAPÍTULO ANTERIOR</span></span>
+            <button class="btn-primary chapter-enter-btn" style="padding:8px 18px;font-size:.84rem;">ENTRAR</button>
+          </div>
+        </div>
+        <div class="chapter-card locked chap-3" onclick="selectChapter3()">
+          <div>
+            <div class="chapter-art-banner" id="chap3-banner"></div>
+            <div class="chapter-num">CAPÍTULO 03 • BLOQUEADO</div>
+            <h3 class="chapter-title">Projeto NEXUS — A Origem</h3>
+          </div>
+          <p class="chapter-desc">Invada o laboratório original da Aura. Enfrente o Elite <strong>MIMIC</strong> e <strong>O PROTÓTIPO</strong> para interceptar a transmissão que revela onde Lia está mantida.</p>
+          <div class="chapter-card-foot">
+            <span class="chapter-lock-row"><span id="ico-lock-chap3"></span> <span class="chapter-status">CONCLUIR CAPÍTULO ANTERIOR</span></span>
+            <button class="btn-primary chapter-enter-btn" style="padding:8px 18px;font-size:.84rem;">ENTRAR</button>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
-  <section id="screen-stages" class="screen">
-    <div class="hub-container vec-panel">
-      <div class="hub-header">
-        <div><h2><span id="ico-map-hdr"></span> CAPÍTULO 1 — SELECIONAR ESTÁGIO</h2><span style="color:var(--text-muted);font-size:.83rem;" id="map-subtitle">Selecione o setor</span></div>
-        <button class="btn-top" onclick="resetRunInChapter()"><span id="ico-reset-run"></span> Reiniciar Run</button>
+  <section id="screen-deckbuilder" class="screen">
+    <div class="deckbuilder-shell vec-panel clean-db">
+      <div class="db-header">
+        <div class="db-title-block">
+          <h2><span id="ico-db-hdr"></span> MONTAGEM DE BARALHO</h2>
+          <small>7–9 cartas (1+ Dano) • 13 pts • Máx. 2 de custo 0</small>
+        </div>
+        <div class="db-toolbar">
+          <div class="db-presets">
+            <button class="btn-top preset-btn sangue" onclick="applyDeckPreset('sangue')"><span id="ico-pre-sangue"></span> Sangue</button>
+            <button class="btn-top preset-btn aura" onclick="applyDeckPreset('aura')"><span id="ico-pre-aura"></span> Aura</button>
+            <button class="btn-top preset-btn raiva" onclick="applyDeckPreset('raiva')"><span id="ico-pre-raiva"></span> Raiva</button>
+            <button class="btn-top preset-btn hibrido" onclick="applyDeckPreset('equilibrado')"><span id="ico-pre-hib"></span> Equilibrado</button>
+            <button class="btn-top preset-btn supremo" id="btn-preset-supremo" style="display:none;" onclick="applyDeckPreset('supremo')"><span id="ico-pre-sup"></span> Supremo</button>
+          </div>
+          <div class="db-actions">
+            <button class="btn-top" onclick="rerollDeckBuilderPool()" title="Sortear novo pool"><span id="ico-db-reroll"></span> Novo Pool</button>
+            <button class="btn-top" onclick="randomizeStarterDeck()" title="Gerar deck aleatório"><span id="ico-db-rand"></span> Aleatório</button>
+            <button class="btn-top" onclick="clearCustomDeck()">Limpar</button>
+            <button class="btn-top db-tutorial-btn" onclick="startDeckBuilderTutorial()">? Tutorial do Deck</button>
+          </div>
+        </div>
       </div>
+      <div class="db-main">
+        <div class="db-left-col">
+          <div class="db-status-bar">
+            <span class="meta-pill" id="db-deck-count">Baralho: 0/7–9</span>
+            <span class="meta-pill" id="db-budget-val">Pontos: 0/13</span>
+            <span class="meta-pill" id="db-zero-count">Custo 0: 0/2</span>
+            <span class="meta-pill" id="db-inv-count">Mochila: 0/2 (0/3 pts)</span>
+          </div>
+          <div class="db-resonance-box" id="db-resonance-box"></div>
+          <div class="db-target-switch">
+            <span class="db-target-lbl">Adicionar ao clicar:</span>
+            <div class="segmented-btns">
+              <button class="seg-btn active-purple" id="db-mode-deck" onclick="setDeckBuilderTarget('deck')">Baralho (7–9)</button>
+              <button class="seg-btn" id="db-mode-inv" onclick="setDeckBuilderTarget('inv')">Mochila (2)</button>
+            </div>
+          </div>
+          <div class="db-section-lbl">Baralho Ativo <span>(clique para remover)</span></div>
+          <div class="db-slots-grid" id="db-active-deck"></div>
+          <div class="db-section-lbl">Mochila Reserva <span>(clique para remover)</span></div>
+          <div class="db-slots-grid inv" id="db-inventory-slots"></div>
+        </div>
+        <div class="db-right-col">
+          <div class="db-pool-head">
+            <div class="db-filter-bar">
+              <button class="comp-tab active" id="db-filter-all" onclick="setDbFilter('all')">Todas</button>
+              <button class="comp-tab" id="db-filter-sangue" onclick="setDbFilter('sangue')">Sangue</button>
+              <button class="comp-tab" id="db-filter-aura" onclick="setDbFilter('aura')">Aura</button>
+              <button class="comp-tab" id="db-filter-raiva" onclick="setDbFilter('raiva')">Raiva</button>
+            </div>
+            <span class="db-pool-tip">Passe o mouse para detalhes • Clique para equipar</span>
+          </div>
+          <div class="db-pool-grid" id="db-card-pool"></div>
+        </div>
+      </div>
+      <div class="db-footer">
+        <span class="db-hint" id="db-hint-msg">Escolha um Preset ou monte de 7 a 9 cartas (com 1+ carta de Dano).</span>
+        <button class="btn-primary" id="btn-db-confirm" onclick="confirmStarterDeck()" style="padding:10px 26px;font-size:.9rem;">CONFIRMAR E ENTRAR NO MAPA</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="screen-stages" class="screen">
+    <div class="hub-container vec-panel" style="max-width:1180px;">
+      <div class="hub-header">
+        <div><h2><span id="ico-map-hdr"></span> CAPÍTULO 1 — ROTA DE INVASÃO</h2><span style="color:var(--text-muted);font-size:.83rem;" id="map-subtitle">Selecione o setor</span></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <button class="btn-top" id="btn-map-inventory" onclick="openInventoryModal()"><span id="ico-inv-btn"></span> Mochila (<span id="map-inv-val">0/6</span>)</button>
+          <button class="btn-top btn-market" id="btn-map-market" onclick="openBlackMarket()"><span id="ico-shop-hdr"></span> Mercado Negro (<span id="map-credits-val">0</span>)</button>
+          <button class="btn-top" onclick="resetRunInChapter()"><span id="ico-reset-run"></span> Reiniciar Run</button>
+        </div>
+      </div>
+      <div id="map-resonance-strip" class="map-resonance-strip"></div>
       <div class="map-board" id="map-board"><svg id="map-svg-lines"></svg></div>
     </div>
   </section>
@@ -119,6 +231,35 @@
   <section id="screen-settings" class="screen">
     <div class="settings-panel vec-panel">
       <div class="settings-head"><h2><span id="ico-set-hdr"></span> CONFIGURAÇÕES DO SISTEMA</h2><button class="btn-top" onclick="closeSettingsScreen()" style="padding:7px 14px;"><span id="ico-set-ok"></span> Voltar</button></div>
+      <div class="settings-group">
+        <h3><span id="ico-set-layout"></span> Estrutura &amp; Identidade do Menu (Opcional)</h3>
+        <div class="setting-row">
+          <div class="setting-info"><strong>Temas Estruturais do Menu</strong><small>Transforma completamente a disposição, layout, molduras e identidade visual da tela inicial.</small></div>
+          <div class="segmented-btns">
+            <button class="seg-btn" id="cfg-layout-classic" onclick="setCfg('menuLayout','classic')">Clássico</button>
+            <button class="seg-btn" id="cfg-layout-cover" onclick="setCfg('menuLayout','cover')">Capa Vol. 1</button>
+            <button class="seg-btn" id="cfg-layout-terminal" onclick="setCfg('menuLayout','terminal')">Dossiê Setor 9</button>
+            <button class="seg-btn" id="cfg-layout-abyss" onclick="setCfg('menuLayout','abyss')">Altar NEXUS</button>
+          </div>
+        </div>
+      </div>
+      <div class="settings-group">
+        <h3><span id="ico-set-theme"></span> Paleta Visual do Jogo</h3>
+        <div class="setting-row">
+          <div class="setting-info"><strong>Paleta &amp; Atmosfera</strong><small>Muda cores, partículas cósmicas e iluminação. A arte do menu é configurada separadamente.</small></div>
+          <div class="segmented-btns">
+            <button class="seg-btn" id="cfg-theme-noir" onclick="setCfg('theme','noir')">Noir Abissal</button>
+            <button class="seg-btn" id="cfg-theme-cover" onclick="setCfg('theme','cover')">Capa Original (Rubro)</button>
+            <button class="seg-btn" id="cfg-theme-cyber" onclick="setCfg('theme','cyber')">Setor 9 (Ciano)</button>
+            <button class="seg-btn" id="cfg-theme-nexus" onclick="setCfg('theme','nexus')">NEXUS (Púrpura)</button>
+            <button class="seg-btn" id="cfg-theme-manga" onclick="setCfg('theme','manga')">Tinta Mangá</button>
+            <button class="seg-btn" id="cfg-theme-eclipse" onclick="setCfg('theme','eclipse')">Eclipse Dourado</button>
+            <button class="seg-btn" id="cfg-theme-toxic" onclick="setCfg('theme','toxic')">Bio-Laboratório</button>
+            <button class="seg-btn" id="cfg-theme-inferno" onclick="setCfg('theme','inferno')">Forja Carmesim</button>
+          </div>
+        </div>
+        <div class="setting-row"><div class="setting-info"><strong>Arte do personagem no menu</strong><small>Escolha entre a imagem original e o retrato vetorial, independentemente da paleta ou do tema estrutural.</small></div><div class="segmented-btns"><button class="seg-btn" id="cfg-hero-image" onclick="setCfg('heroArt','image')">Imagem BAURA</button><button class="seg-btn" id="cfg-hero-vector" onclick="setCfg('heroArt','vector')">Vector</button></div></div>
+      </div>
       <div class="settings-group">
         <h3><span id="ico-set-music"></span> Música de Fundo</h3>
         <div class="setting-row"><div class="setting-info"><strong>Música Ambiente</strong><small>Toca as faixas da pasta escolhida em sequência aleatória contínua.</small></div><div class="segmented-btns"><button class="seg-btn" id="cfg-music-on" onclick="setCfg('musicEnabled',true)">ON</button><button class="seg-btn" id="cfg-music-off" onclick="setCfg('musicEnabled',false)">OFF</button></div></div>
@@ -142,7 +283,7 @@
       <div class="settings-group">
         <h3><span id="ico-set-game"></span> Efeitos, Tutorial &amp; Interface</h3>
         <div class="setting-row"><div class="setting-info"><strong>Velocidade Padrão do Tutorial</strong><small>Ritmo da simulação em Máquina Virtual.</small></div><div class="segmented-btns"><button class="seg-btn" id="cfg-tut-slow" onclick="setCfg('tutorialSpeed','slow')">Lento</button><button class="seg-btn" id="cfg-tut-normal" onclick="setCfg('tutorialSpeed','normal')">Normal</button><button class="seg-btn" id="cfg-tut-fast" onclick="setCfg('tutorialSpeed','fast')">Rápido</button><button class="seg-btn" id="cfg-tut-manual" onclick="setCfg('tutorialSpeed','manual')">Manual</button></div></div>
-        <div class="setting-row"><div class="setting-info"><strong>Tremor de Tela (Screen Shake)</strong><small>Vibra a arena em golpes pesados e Limit Break.</small></div><div class="segmented-btns"><button class="seg-btn" id="cfg-shake-on" onclick="setCfg('screenShake',true)">ON</button><button class="seg-btn" id="cfg-shake-off" onclick="setCfg('screenShake',false)">OFF</button></div></div>
+        <div class="setting-row"><div class="setting-info"><strong>Tremor de Tela (Screen Shake)</strong><small>Vibra a arena em golpes pesados, Limit Break e Tensão 100%.</small></div><div class="segmented-btns"><button class="seg-btn" id="cfg-shake-on" onclick="setCfg('screenShake',true)">ON</button><button class="seg-btn" id="cfg-shake-off" onclick="setCfg('screenShake',false)">OFF</button></div></div>
         <div class="setting-row"><div class="setting-info"><strong>Partículas Cósmicas de Aura</strong><small>Densidade de partículas no menu e arena.</small></div><div class="segmented-btns"><button class="seg-btn" id="cfg-part-off" onclick="setCfg('particles','off')">OFF</button><button class="seg-btn" id="cfg-part-low" onclick="setCfg('particles','low')">Baixa</button><button class="seg-btn" id="cfg-part-high" onclick="setCfg('particles','high')">Alta</button></div></div>
         <div class="setting-row"><div class="setting-info"><strong>Velocidade do Turno Inimigo</strong><small>Rapidez das ações dos inimigos.</small></div><div class="segmented-btns"><button class="seg-btn" id="cfg-spd-normal" onclick="setCfg('combatSpeed','normal')">Normal</button><button class="seg-btn" id="cfg-spd-fast" onclick="setCfg('combatSpeed','fast')">Rápida</button></div></div>
         <div class="setting-row"><div class="setting-info"><strong>Tooltips de Palavras-Chave</strong><small>Dicas ao passar o mouse sobre cartas e relíquias.</small></div><div class="segmented-btns"><button class="seg-btn" id="cfg-tip-on" onclick="setCfg('tooltips',true)">ON</button><button class="seg-btn" id="cfg-tip-off" onclick="setCfg('tooltips',false)">OFF</button></div></div>
@@ -167,15 +308,18 @@
         <button class="btn-top active-censura" onclick="exitTutorial()">Sair</button>
       </div>
     </div>
+    <div class="boss-phase-banner" id="boss-phase-banner"></div>
+    <div class="combat-objective-bar" id="combat-objective-bar"></div>
     <div class="target-banner" id="target-banner"><span id="ico-target-ban"></span><span>SELECIONE O INIMIGO ALVO</span><button class="btn-top" onclick="cancelTargeting()">Cancelar</button></div>
     <div class="arena" id="combat-arena">
       <div class="player-zone" id="player-zone">
         <div class="portrait-frame" id="player-portrait"><div class="barrier-aura-ring" id="barrier-ring"></div></div>
-        <div style="font-weight:900;font-size:.92rem;letter-spacing:1.2px;">BAURA BUTCHER</div>
+        <div class="player-nameplate">BAURA BUTCHER</div>
         <div class="bars-stack">
           <div class="bar-row"><div class="bar-label"><span>VIDA</span><span id="p-hp-text">60 / 60</span></div><div class="bar-track"><div class="bar-fill hp" id="p-hp-bar" style="width:100%"></div></div></div>
           <div class="bar-row" id="tension-bar-row"><div class="bar-label"><span>TENSÃO / RAIVA</span><span id="p-tension-text">0%</span></div><div class="bar-track"><div class="bar-fill tension" id="p-tension-bar" style="width:0%"></div></div></div>
         </div>
+        <button class="btn-tension-release" id="btn-release-tension" onclick="releaseTension()" disabled>Tensão &lt; 50%</button>
         <div class="defenses-row" id="player-statuses"></div>
       </div>
       <div class="enemies-zone" id="enemies-zone"></div>
@@ -183,13 +327,14 @@
     <div class="combat-hud-bar">
       <div class="energy-box">
         <div class="energy-orb" id="energy-orb">
-          <svg viewBox="0 0 50 50"><defs><radialGradient id="orbGrad" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#e9d5ff"/><stop offset="45%" stop-color="#7e22ce"/><stop offset="100%" stop-color="#1e1b4b"/></radialGradient><radialGradient id="orbExh" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#fde68a"/><stop offset="55%" stop-color="#4b5563"/><stop offset="100%" stop-color="#111827"/></radialGradient></defs><circle id="orb-core" cx="25" cy="25" r="18" fill="url(#orbGrad)" stroke="#e9d5ff" stroke-width="1.6"/><circle class="orb-ring-1" cx="25" cy="25" r="22" fill="none" stroke="#c77dff" stroke-width="1.4" stroke-dasharray="10 5"/><circle class="orb-ring-2" cx="25" cy="25" r="24" fill="none" stroke="#ff384c" stroke-width="1" stroke-dasharray="4 8" opacity=".75"/></svg>
+          <svg viewBox="0 0 50 50"><defs><radialGradient id="orbGrad" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#f3e8ff"/><stop offset="45%" stop-color="#7e22ce"/><stop offset="100%" stop-color="#1e1b4b"/></radialGradient><radialGradient id="orbExh" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#fde68a"/><stop offset="55%" stop-color="#4b5563"/><stop offset="100%" stop-color="#111827"/></radialGradient></defs><circle id="orb-core" cx="25" cy="25" r="18" fill="url(#orbGrad)" stroke="#e9d5ff" stroke-width="1.6"/><circle class="orb-ring-1" cx="25" cy="25" r="22" fill="none" stroke="#c77dff" stroke-width="1.4" stroke-dasharray="10 5"/><circle class="orb-ring-2" cx="25" cy="25" r="24" fill="none" stroke="#ff384c" stroke-width="1" stroke-dasharray="4 8" opacity=".75"/></svg>
           <span id="energy-orb-txt">3/3</span>
         </div>
-        <button class="btn-force" id="btn-force" onclick="toggleForceAura()">Forçar Aura (Custa HP): OFF</button>
+        <button class="btn-force" id="btn-force" onclick="toggleForceAura()" title="Permite pagar falta de energia com HP APENAS em cartas de Aura (4 → 6 → 9 HP/En por turno)">Forçar Aura (4 HP/En): OFF</button>
         <span id="exhaust-warning" style="font-size:.74rem;font-weight:800;color:#fbbf24;display:none;align-items:center;gap:5px;"></span>
       </div>
       <div class="pile-buttons">
+        <span class="mini-tag blk" id="combat-remaining-tag" title="Cartas ainda ativas nesta fase (se chegar a 0, você perde!)">Fase: <span id="combat-remaining-count">0</span></span>
         <button class="btn-pile" onclick="openPileModal('draw')"><span id="ico-pile-draw"></span> Compra: <span id="draw-count">0</span></button>
         <button class="btn-pile" onclick="openPileModal('discard')"><span id="ico-pile-disc"></span> Descarte: <span id="discard-count">0</span></button>
         <button class="btn-pile" onclick="openPileModal('deck')"><span id="ico-pile-deck"></span> Baralho: <span id="deck-count">0</span></button>
@@ -200,12 +345,37 @@
     <div class="hand-zone" id="hand-zone"></div>
   </section>
 
-  <section id="screen-reward" class="screen modal-screen"><div class="event-panel vec-panel"><h2 id="reward-title">SETOR LIMPO</h2><div class="scene-vector-box" id="reward-scene-art"></div><p id="reward-desc">Escolha uma carta:</p><div id="reward-relic-box" style="margin-bottom:14px;display:none;position:relative;z-index:2;"></div><div class="reward-cards-row" id="reward-cards"></div><button class="btn-top" style="padding:10px 22px;font-size:.88rem;position:relative;z-index:2;" onclick="skipReward()">Pular Carta e Avançar</button></div></section>
-  <section id="screen-event" class="screen modal-screen"><div class="event-panel vec-panel" id="event-content"></div></section>
+  <section id="screen-reward" class="screen modal-screen">
+    <div class="event-panel vec-panel" style="max-height:92vh;overflow-y:auto;">
+      <h2 id="reward-title">SETOR LIMPO</h2>
+      <div class="scene-vector-box" id="reward-scene-art"></div>
+      <div id="reward-lore-box" class="lore-reveal-box" style="display:none;"></div>
+      <div id="reward-relic-choices-wrap" style="display:none;margin-bottom:14px;position:relative;z-index:2;">
+        <p id="reward-relic-label" style="margin:0 0 8px;color:#e9d5ff;font-weight:800;font-size:.88rem;">Escolha 1 Relíquia de Build:</p>
+        <div class="choices-grid" id="reward-relic-choices"></div>
+      </div>
+      <div id="reward-main-section">
+        <p id="reward-desc" style="margin-bottom:8px;">Escolha 1 recompensa tática (evite inchar o baralho acima de 14 cartas!):</p>
+        <div class="reward-dest-row" id="reward-dest-toggle">
+          <span style="font-size:.76rem;color:#cbd5e1;font-weight:800;">Destino se escolher carta:</span>
+          <button class="seg-btn active-purple" id="rew-dest-deck" onclick="setRewardDestination('deck')">Baralho Ativo (<span id="rew-deck-count">0/14</span>)</button>
+          <button class="seg-btn" id="rew-dest-inv" onclick="setRewardDestination('inv')">Mochila (<span id="rew-inv-count">0/6</span>)</button>
+        </div>
+        <div class="reward-cards-row" id="reward-cards"></div>
+        <div class="reward-alt-row" id="reward-alt-row">
+          <button class="btn-top" id="btn-rew-upgrade" onclick="chooseRewardUpgrade()"><span id="ico-rew-upg"></span> Em vez de carta: Aprimorar 1 Carta (+)</button>
+          <button class="btn-top btn-market" id="btn-rew-credits" onclick="chooseRewardCredits()"><span id="ico-rew-cred"></span> Em vez de carta: +22 Créditos</button>
+        </div>
+      </div>
+      <button class="btn-top" id="btn-reward-skip" style="padding:9px 20px;font-size:.84rem;position:relative;z-index:2;margin-top:10px;" onclick="skipReward()">Avançar para o Mapa</button>
+    </div>
+  </section>
+  <section id="screen-event" class="screen modal-screen"><div class="event-panel vec-panel" id="event-content" style="max-height:92vh;overflow-y:auto;"></div></section>
   <section id="screen-boss-end" class="screen modal-screen"><div class="event-panel vec-panel" id="boss-end-content"></div></section>
-  <section id="screen-gameover" class="screen modal-screen"><div class="event-panel vec-panel" id="gameover-content"></div></section>
+  <section id="screen-gameover" class="screen modal-screen"><div class="event-panel vec-panel" id="gameover-content" style="max-height:92vh;overflow-y:auto;"></div></section>
 </main>
 
+<div id="deck-tutorial-overlay" aria-hidden="true"><div class="deck-tutorial-card"><div class="deck-tutorial-kicker">GUIA DE MONTAGEM • BAURA BUTCHER</div><div class="deck-tutorial-progress"><span id="db-tut-progress"></span></div><h3 id="db-tut-title">Monte seu baralho</h3><p id="db-tut-text"></p><div class="deck-tutorial-footer"><span id="db-tut-count">PASSO 1/6</span><div><button class="btn-top" onclick="closeDeckBuilderTutorial()">Sair</button><button class="btn-primary" id="db-tut-next" onclick="nextDeckBuilderTutorial()">Próximo</button></div></div></div></div>
 <div id="tooltip"></div>
 <div id="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal-box vec-panel"><div class="modal-head"><h3 id="modal-title">Baralho</h3><button class="btn-top" onclick="closeModal()">Fechar</button></div><div class="modal-body" id="modal-body"></div></div></div>
 
