@@ -1,4 +1,24 @@
-const settings={soundEnabled:true,volume:80,musicEnabled:true,musicVolume:60,musicCategory:'normais',bloodLevel:'normal',censuraOn:false,tutorialSpeed:'slow',screenShake:true,particles:'high',combatSpeed:'normal',tooltips:true};
+const SETTINGS_STORAGE_KEY='baura_butcher_settings_v1';
+
+const defaultSettings={
+  theme:'noir',
+  menuLayout:'classic',heroArt:'vector',
+  soundEnabled:true,volume:80,musicEnabled:true,musicVolume:60,musicCategory:'normais',
+  bloodLevel:'normal',censuraOn:false,tutorialSpeed:'slow',screenShake:true,particles:'high',combatSpeed:'normal',tooltips:true
+};
+
+function loadSettings(){
+  try{
+    const raw=localStorage.getItem(SETTINGS_STORAGE_KEY);
+    if(raw)return{...defaultSettings,...JSON.parse(raw)};
+  }catch(e){}
+  return{...defaultSettings};
+}
+function saveSettings(){
+  try{localStorage.setItem(SETTINGS_STORAGE_KEY,JSON.stringify(settings))}catch(e){}
+}
+
+const settings=loadSettings();
 let settingsReturnScreen='screen-menu';
 
 const MUSIC_FOLDERS={melancolicas:'musicas/melancolicas/',aura:'musicas/aura/',normais:'musicas/normais/'};
@@ -33,7 +53,7 @@ const MusicPlayer=(()=>{
 function handleLocalMusicFolder(input){if(!input.files||!input.files.length)return;const count=MusicPlayer.loadFilesForCategory(settings.musicCategory,input.files);if(count===0)alert('Nenhum arquivo de áudio (.mp3, .ogg, .wav, .m4a) encontrado nessa pasta.');input.value=''}
 
 const AudioFX=(()=>{
-  let ctx=null,mg=null,comp=null,en=true,mv=1.45,lh=0;
+  let ctx=null,mg=null,comp=null,en=settings.soundEnabled,mv=(settings.volume/100)*1.8,lh=0;
   function ensure(){if(!en)return null;if(!ctx){const AC=window.AudioContext||window.webkitAudioContext;if(AC){ctx=new AC();mg=ctx.createGain();comp=ctx.createDynamicsCompressor();comp.threshold.value=-14;comp.knee.value=20;comp.ratio.value=6;mg.gain.value=mv;mg.connect(comp);comp.connect(ctx.destination)}}if(ctx&&ctx.state==='suspended')ctx.resume();return ctx}
   window.addEventListener('pointerdown',()=>ensure(),{once:true});
   function nb(d){const c=ensure(),s=Math.floor(c.sampleRate*d),b=c.createBuffer(1,s,c.sampleRate),dt=b.getChannelData(0);for(let i=0;i<s;i++)dt[i]=Math.random()*2-1;return b}
