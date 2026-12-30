@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BAURA BUTCHER — Roguelike Deckbuilder</title>
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/intro-cinematic.css">
 <link rel="stylesheet" href="css/polish.css">
 <link rel="stylesheet" href="css/ui.css">
 <link rel="stylesheet" href="css/combate.css">
@@ -13,6 +14,16 @@
 <link rel="stylesheet" href="css/batalha-palco.css">
 </head>
 <body class="theme-noir menu-layout-cover">
+<div id="opening-cinematic" role="dialog" aria-label="Abertura cinematográfica BAURA BUTCHER">
+  <button class="intro-start" type="button">INICIAR</button>
+  <div class="intro-scene intro-city" data-scene="city" aria-hidden="true"><div class="city-moon"></div><div class="city-beam"></div><div class="city-skyline"><i class="city-tower" style="--h:42%"></i><i class="city-tower" style="--h:67%"></i><i class="city-tower" style="--h:52%"></i><i class="city-tower" style="--h:82%"></i><i class="city-tower" style="--h:57%"></i><i class="city-tower" style="--h:73%"></i><i class="city-tower" style="--h:48%"></i><i class="city-tower" style="--h:62%"></i><i class="city-tower" style="--h:39%"></i></div></div>
+  <div class="intro-scene intro-facility" data-scene="facility" aria-hidden="true"><div class="facility-perspective"><div class="facility-tunnel"></div><div class="facility-light"></div><div class="facility-door"></div></div></div>
+  <div class="intro-scene intro-breach" data-scene="breach" aria-hidden="true"><div class="alert-screen"><div class="alert-top">BAURA INDUSTRIES // SISTEMA CENTRAL</div><div class="alert-main"><div class="alert-triangle">⚠</div><div class="alert-word">FALHA DE CONTENÇÃO</div></div><div class="alert-code">ERR_09 // SIGNAL LOST</div></div></div>
+  <div class="intro-scene intro-unknown" data-scene="unknown" aria-hidden="true"><div class="unknown-hall"></div><div class="unknown-light"></div><div class="unknown-figure"></div></div>
+  <div class="intro-scene intro-title-scene" data-scene="title" aria-hidden="true"><div class="intro-title-mark"><h1>BAURA <span>BUTCHER</span></h1><div class="vol">VOLUME 1</div><div class="tag">A sobrevivência é apenas o começo.</div></div></div>
+  <div class="intro-caption"><span class="eyebrow">REGISTO // SETOR 09</span><div class="line">Nem sempre o perigo vem de fora.</div><div class="line"></div></div>
+  <div class="intro-grain"></div><div class="intro-progress"></div>
+</div>
 <div id="bg-layer"></div>
 <svg id="vector-arena-bg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"></svg>
 <div id="theme-texture-overlay"></div>
@@ -101,7 +112,8 @@
           <div class="comp-tabs">
             <button class="comp-tab active" id="tab-btn-cards" onclick="switchCompTab('cards')"><span id="ico-tab-cards"></span> Cartas &amp; Raridades</button>
             <button class="comp-tab" id="tab-btn-enemies" onclick="switchCompTab('enemies')"><span id="ico-tab-enemies"></span> Inimigos &amp; Classes</button>
-            <button class="comp-tab" id="tab-btn-meta" onclick="switchCompTab('meta')"><span id="ico-tab-meta"></span> Memórias &amp; Desbloqueios</button>
+            <button class="comp-tab" id="tab-btn-memories" onclick="switchCompTab('memories')">Memórias</button>
+            <button class="comp-tab" id="tab-btn-meta" onclick="switchCompTab('meta')"><span id="ico-tab-meta"></span> Desbloqueios</button>
             <button class="comp-tab" id="tab-btn-achievements" onclick="switchCompTab('achievements')"><span id="ico-tab-ach"></span> Conquistas</button>
             <button class="comp-tab" id="tab-btn-log" onclick="switchCompTab('log')"><span id="ico-tab-log"></span> Changelog</button>
           </div>
@@ -404,5 +416,6 @@
 <script src="js/palco.js"></script>
 <script src="js/enemy-tutorial.js"></script>
 <script src="js/effects-tutorial.js"></script>
+<script src="js/intro-cinematic.js"></script>
 </body>
 </html>
