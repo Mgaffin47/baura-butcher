@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="css/batalha.css">
 <link rel="stylesheet" href="css/batalha-palco.css">
 </head>
-<body class="theme-noir menu-layout-classic">
+<body class="theme-noir menu-layout-cover">
 <div id="bg-layer"></div>
 <svg id="vector-arena-bg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"></svg>
 <div id="theme-texture-overlay"></div>
@@ -46,7 +46,7 @@
 <div id="vm-cursor"><svg viewBox="0 0 36 36"><polygon points="4,2 30,16 17,19 22,32 16,34 11,21 4,28" fill="#fff" stroke="#c77dff" stroke-width="2.5"/></svg></div>
 <div id="tutorial-callout"><div class="tut-step-tag"><span id="tut-step-tag">SIMULAÇÃO VM • PASSO 1/8</span><span id="tut-mode-label" style="color:#fbbf24;"></span></div><h4 id="tut-title">Bem-vindo</h4><p id="tut-text"></p><div class="tut-progress-track"><div class="tut-progress-fill" id="tut-progress-fill"></div></div></div>
 
-<div id="tutorial-chooser" class="tutorial-chooser" aria-hidden="true"><div class="tutorial-chooser-card"><div class="deck-tutorial-kicker">CENTRAL DE TREINAMENTO • BAURA BUTCHER</div><h2>O que deseja aprender?</h2><p>Escolha uma simulação guiada pela Máquina Virtual.</p><div class="tutorial-choice-grid"><button onclick="chooseGameTutorial()"><strong>⚔ TUTORIAL DO JOGO</strong><small>Combate, energia, tensão, inimigos, mapa e progressão.</small></button><button onclick="chooseDeckTutorial()"><strong>▤ TUTORIAL DO DECKBUILDER</strong><small>Montagem do baralho, custos, mochila, filtros e confirmação.</small></button></div><button class="btn-top" onclick="closeTutorialChooser()">Voltar</button></div></div>
+<div id="tutorial-chooser" class="tutorial-chooser" aria-hidden="true"><div class="tutorial-chooser-card"><div class="deck-tutorial-kicker">CENTRAL DE TREINAMENTO • BAURA BUTCHER</div><h2>O que deseja aprender?</h2><p>Escolha uma simulação guiada pela Máquina Virtual.</p><div class="tutorial-choice-grid"><button onclick="chooseGameTutorial()"><strong>⚔ TUTORIAL DO JOGO</strong><small>Combate, energia, tensão, inimigos, mapa e progressão.</small></button><button onclick="chooseDeckTutorial()"><strong>▤ TUTORIAL DO DECKBUILDER</strong><small>Montagem do baralho, custos, mochila, filtros e confirmação.</small></button><button onclick="openEnemyTutorial()"><strong>☠ TUTORIAL DE INIMIGOS</strong><small>Conheça cada inimigo por capítulo e assista às suas habilidades animadas.</small></button><button onclick="openEffectsTutorial()"><strong>✦ TUTORIAL DE EFEITOS</strong><small>Aprenda buffs, debuffs, duração, acumulação e efeitos de combate.</small></button></div><button class="btn-top" onclick="closeTutorialChooser()">Voltar</button></div></div>
 <div id="deck-vm-banner" class="tutorial-vm-banner deck-vm-banner"><div class="vm-badge"><span class="vm-dot"></span><span>MÁQUINA VIRTUAL — TREINO DO DECKBUILDER</span></div><div class="vm-controls"><div class="vm-speed-group"><span style="font-size:.7rem;color:#c4b5fd;font-weight:800;">Ritmo:</span><button class="vm-spd-btn" id="db-vm-spd-slow" onclick="setTutorialSpeed('slow')">Lento</button><button class="vm-spd-btn" id="db-vm-spd-normal" onclick="setTutorialSpeed('normal')">Normal</button><button class="vm-spd-btn" id="db-vm-spd-fast" onclick="setTutorialSpeed('fast')">Rápido</button><button class="vm-spd-btn" id="db-vm-spd-manual" onclick="setTutorialSpeed('manual')">Manual</button></div><button class="btn-top" id="db-vm-pause" onclick="toggleDeckTutorialPause()">Pausar</button><button class="btn-top" onclick="advanceDeckTutorialStep()">Próximo Passo</button><button class="btn-top active-censura" onclick="closeDeckBuilderTutorial()">Sair</button></div></div>
 <header id="topbar" class="hidden">
   <div class="top-left">
@@ -64,6 +64,7 @@
 
 <main id="stage">
   <section id="screen-menu" class="screen active">
+    <button id="menu-fullscreen-btn" class="menu-fullscreen-btn" onclick="toggleGameFullscreen()" title="Ecrã inteiro" aria-label="Ativar ecrã inteiro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg></button>
     <div class="menu-hero-layout">
       <div class="menu-left-col">
         <div class="menu-logo-wrap">
@@ -381,6 +382,8 @@
   <section id="screen-gameover" class="screen modal-screen"><div class="event-panel vec-panel" id="gameover-content" style="max-height:92vh;overflow-y:auto;"></div></section>
 </main>
 
+<div id="enemy-tutorial-overlay" aria-hidden="true"><div id="enemy-tutorial-content"></div></div>
+<div id="effects-tutorial-overlay" aria-hidden="true"><div class="effects-tutorial-panel"><div class="effects-tutorial-head"><span>BAURA BUTCHER // MANUAL DE COMBATE</span><button onclick="closeEffectsTutorial()" aria-label="Fechar">✕</button></div><div class="effects-tutorial-kicker">TUTORIAL ANIMADO • EFEITOS</div><h2 id="fx-tut-title">Buffs &amp; Debuffs</h2><div class="fx-tut-stage"><div id="fx-tut-symbol" class="fx-tut-symbol">✦</div><div id="fx-tut-tags" class="fx-tut-tags"></div></div><p id="fx-tut-desc"></p><div class="fx-tut-meta" id="fx-tut-meta"></div><div class="fx-tut-controls"><span id="fx-tut-count">01 / 08</span><button onclick="prevEffectsTutorial()">← Anterior</button><button class="fx-tut-next" onclick="nextEffectsTutorial()">Próximo efeito →</button></div></div></div>
 <div id="deck-tutorial-overlay" aria-hidden="true"><div class="deck-tutorial-card"><div class="deck-tutorial-kicker">GUIA DE MONTAGEM • BAURA BUTCHER</div><div class="deck-tutorial-progress"><span id="db-tut-progress"></span></div><h3 id="db-tut-title">Monte seu baralho</h3><p id="db-tut-text"></p><div class="deck-tutorial-footer"><span id="db-tut-count">PASSO 1/6</span><div><button class="btn-top" onclick="closeDeckBuilderTutorial()">Sair</button><button class="btn-primary" id="db-tut-next" onclick="nextDeckBuilderTutorial()">Próximo</button></div></div></div></div>
 <div id="tooltip"></div>
 <div id="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal-box vec-panel"><div class="modal-head"><h3 id="modal-title">Baralho</h3><button class="btn-top" onclick="closeModal()">Fechar</button></div><div class="modal-body" id="modal-body"></div></div></div>
@@ -399,5 +402,7 @@
 <script src="js/ux.js"></script>
 <script src="js/save.js"></script>
 <script src="js/palco.js"></script>
+<script src="js/enemy-tutorial.js"></script>
+<script src="js/effects-tutorial.js"></script>
 </body>
 </html>
