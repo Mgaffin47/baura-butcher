@@ -674,6 +674,7 @@ function showScreen(id){
   updateTension100Visuals();
 }
 function handleTopBack(){
+  if(deckTutorialState.active){closeDeckBuilderTutorial();showScreen('screen-chapters');return}
   AudioFX.click();if(tutorialState.active){exitTutorial();return}
   const active=document.querySelector('.screen.active'),id=active?active.id:'screen-menu';
   if(id==='screen-settings'){closeSettingsScreen();return}
@@ -2089,7 +2090,7 @@ async function endPlayerTurn(fromTutorial=false){
 
   for(const en of cb.enemies){
     if(en.hp<=0)continue;await sleep(230*spd);if(fromTutorial&&!tutorialState.active)return;
-    const it=en.intent,pos=getEnemyCenter(en.uid);
+    const it=en.intent,pos=getEnemyCenter(en.uid);window.animEnemyAct?.(en.uid,it.ranged?'ranged':it.type);
     if(en.kind==='zealot'&&!en.hitThisTurn){en.str+=2;AudioFX.alarm();spawnOnomatopoeia('FRENESI! +2 FORÇA',pos.x,pos.y-42,'#ff384c')}
 
     if(it.type==='flee'){
@@ -2341,12 +2342,21 @@ function setupCardDragAndClick(el,cardInst){
       ghost.style.transform=`translate3d(${gx}px, ${gy}px, 0) scale(1.04) rotate(-2deg)`;
     };
 
+    let held=false;
+    const holdTimer=e.pointerType==='mouse'?null:setTimeout(()=>{
+      if(dragging)return;
+      held=true;showTooltip({clientX:startX,clientY:startY},buildCardTooltip(tpl,cardInst));
+      tooltipEl.style.left=Math.max(8,Math.min(window.innerWidth-tooltipEl.offsetWidth-8,startX-tooltipEl.offsetWidth/2))+'px';
+      tooltipEl.style.top=Math.max(8,startY-tooltipEl.offsetHeight-60)+'px';
+    },420);
+
     const onMove=ev=>{
       if(ev.pointerId!==activePid)return;
       const dx=ev.clientX-startX,dy=ev.clientY-startY;
 
       if(!dragging){
         if(Math.hypot(dx,dy)<8)return;
+        clearTimeout(holdTimer);if(held){held=false;hideTooltip()}
         const chk=canPlayCard(cardInst);
         if(!chk.ok)return;
         clearDragArtifacts();
@@ -2400,9 +2410,10 @@ function setupCardDragAndClick(el,cardInst){
     };
 
     const onKeyDown=ev=>{if(ev.key==='Escape')cleanup()};
-    const onContext=ev=>{if(dragging){ev.preventDefault();cleanup()}};
+    const onContext=ev=>{if(held)ev.preventDefault();if(dragging){ev.preventDefault();cleanup()}};
 
     const cleanup=()=>{
+      clearTimeout(holdTimer);
       window.removeEventListener('pointermove',onMove);
       window.removeEventListener('pointerup',onUp);
       window.removeEventListener('pointercancel',onUp);
@@ -2416,7 +2427,8 @@ function setupCardDragAndClick(el,cardInst){
 
     const onUp=ev=>{
       if(ev.pointerId!==activePid)return;
-      if(ev.type==='pointercancel'){cleanup();return}
+      if(ev.type==='pointercancel'){cleanup();if(held)hideTooltip();return}
+      if(held){cleanup();hideTooltip();return}
       const wasDragging=dragging,dropTargetUid=hoveredEnemyUid;
       const hzTop=handZone.getBoundingClientRect().top;
       const droppedAboveHand=ev.clientY<hzTop-8;
@@ -2433,6 +2445,30 @@ function setupCardDragAndClick(el,cardInst){
     window.addEventListener('contextmenu',onContext);
     window.addEventListener('keydown',onKeyDown);
   });
+}
+
+// Resumo da carta em ícones (usado na mão). O texto completo aparece ao tocar e segurar.
+function getCardChipsHTML(tpl,inst){
+  const up=inst.upgraded,v=(k,u)=>(up&&tpl[u]!==undefined)?tpl[u]:(tpl[k]||0),chips=[];
+  const add=(icon,val,label,cls)=>{if(val)chips.push(`<span class="chip ${cls}">${vi(icon,13)}<b>${val}</b><small>${label}</small></span>`)};
+  const dmg=v('dmg','upgDmg');
+  if(dmg){const real=state.combat?calcPlayerAttackDamage(dmg,tpl.type,null):dmg;add('cleaver',tpl.hits>1?`${real}×${tpl.hits}`:real,tpl.target==='all'?'a todos':'dano','c-dmg')}
+  add('blood',v('bleed','upgBleed'),'sangra','c-dmg');
+  add('shield',v('block','upgBlock'),'bloqueio','c-def');
+  add('aura',v('barrier','upgBarrier'),'barreira','c-aura');
+  add('heart',v('healSelf','upgHealSelf'),'cura','c-heal');
+  add('cards',v('draw','upgDraw'),'cartas','c-def');
+  add('lightning',v('gainEnergy','upgGainEnergy'),'energia','c-gold');
+  add('muscle',v('gainStr','upgStr'),'força','c-gold');
+  add('weak',v('weak','upgWeak'),'fraqueza','c-aura');
+  add('vuln',v('vuln','upgVuln'),'vulner.','c-aura');
+  add('fire',v('tension','upgTension'),'tensão','c-rage');
+  add('heart',v('hpLoss','upgHpLoss')?'-'+v('hpLoss','upgHpLoss'):0,'vida','c-dmg');
+  if(!chips.length)return null;
+  const known=['id','rarity','name','type','cost','target','desc','dmg','hits','bleed','block','barrier','reflect','healSelf','draw','gainEnergy','gainStr','weak','vuln','tension','hpLoss','exhaustSelf'];
+  const upgKnown=['upgDmg','upgBleed','upgBlock','upgBarrier','upgReflect','upgHealSelf','upgDraw','upgGainEnergy','upgStr','upgWeak','upgVuln','upgTension','upgHpLoss'];
+  const extra=Object.keys(tpl).some(k=>k.startsWith('upg')?(up&&!upgKnown.includes(k)):!known.includes(k));
+  return `<div class="card-chips">${chips.join('')}</div>${extra?'<div class="chip-more">+ efeito</div>':''}`;
 }
 
 function renderCardElement(cardInst,inHand=false){
@@ -2453,7 +2489,7 @@ function renderCardElement(cardInst,inHand=false){
     }
   }
   const tl={physical:'Cutelo',aura:'Aura',rage:'Raiva',vital:'Vida',supreme:'Suprema',status:'Status'}[tpl.type];
-  el.innerHTML=`${getCardFrameSVG(tpl.type)}<div class="card-header"><div class="card-cost-wrap ${cc}">${isHpForce?'':getCostBadgeSVG(tpl.type)}<span>${cd}</span></div><div class="card-title ${cardInst.upgraded?'upgraded':''}">${tpl.name}${cardInst.upgraded?' +':''}</div></div><div class="card-art"><svg viewBox="0 0 120 64">${CARD_ART_SVG[cardInst.id]||CARD_ART_SVG.corte_cutelo}</svg></div><div class="card-desc"><div class="card-desc-text">${tpl.desc(cardInst)}</div></div><div class="card-footer"><span class="card-type-tag">${tl}</span>${usageHtml}</div>`;
+  el.dataset.rar=String(tpl.rarity||'Comum').toLowerCase();el.innerHTML=`${getCardFrameSVG(tpl.type)}<div class="card-header"><div class="card-cost-wrap ${cc}">${isHpForce?'':getCostBadgeSVG(tpl.type)}<span>${cd}</span></div><div class="card-title ${cardInst.upgraded?'upgraded':''}">${tpl.name}${cardInst.upgraded?' +':''}</div></div><div class="card-art"><svg viewBox="0 0 120 64">${CARD_ART_SVG[cardInst.id]||CARD_ART_SVG.corte_cutelo}</svg></div><div class="card-desc"><div class="card-desc-text">${(()=>{const ch=!tutorialState.active&&getCardChipsHTML(tpl,cardInst);return ch?(inHand?ch:`<div class="v-chips">${ch}</div><div class="v-full">${tpl.desc(cardInst)}</div>`):tpl.desc(cardInst)})()}</div></div><div class="card-footer"><span class="card-type-tag">${tl}</span>${usageHtml}</div>`;
   el.addEventListener('mouseenter',e=>{
     if(document.body.classList.contains('is-dragging-card'))return;
     if(inHand)AudioFX.hoverCard();
@@ -2461,6 +2497,20 @@ function renderCardElement(cardInst,inHand=false){
   });
   el.addEventListener('mouseleave',hideTooltip);
   if(inHand)setupCardDragAndClick(el,cardInst);
+  else{
+    // tocar e segurar mostra o texto completo sem escolher a carta
+    let timer=null,held=false,sx=0,sy=0;
+    el.addEventListener('pointerdown',e=>{
+      if(e.pointerType==='mouse')return;held=false;sx=e.clientX;sy=e.clientY;
+      timer=setTimeout(()=>{held=true;showTooltip({clientX:sx,clientY:sy},buildCardTooltip(tpl,cardInst));
+        tooltipEl.style.left=Math.max(8,Math.min(window.innerWidth-tooltipEl.offsetWidth-8,sx-tooltipEl.offsetWidth/2))+'px';
+        tooltipEl.style.top=Math.max(8,sy-tooltipEl.offsetHeight-50)+'px'},420);
+    });
+    el.addEventListener('pointermove',e=>{if(Math.hypot(e.clientX-sx,e.clientY-sy)>10)clearTimeout(timer)});
+    ['pointerup','pointercancel'].forEach(t=>el.addEventListener(t,()=>{clearTimeout(timer);if(held)setTimeout(hideTooltip,50)}));
+    el.addEventListener('contextmenu',e=>e.preventDefault());
+    el.addEventListener('click',e=>{if(held){held=false;e.stopImmediatePropagation();e.preventDefault()}},true);
+  }
   return el;
 }
 
@@ -2756,7 +2806,7 @@ function onCombatVictory(){
 
   const loreBox=document.getElementById('reward-lore-box');
   if(isSecret){loreBox.style.display='block';loreBox.innerHTML=`<strong>${vi('void',14)} ANOMALIA DERROTADA! (+15 HP • +15 Fragmentos de Memória)</strong>Você sobreviveu a um encontro Secreto quase no nível de um Boss e saqueou tecnologia rara!`;}
-  else if(loreObj){loreBox.style.display='block';loreBox.innerHTML=`<strong>${vi('scroll',14)} Registro Atualizado: ${loreObj.name}</strong>${loreObj.clue}${objMsg?`<br><span style="color:#34d399;font-weight:800;">${vi('check',12)} ${objMsg}</span>`:''}`}
+  else if(loreObj){loreBox.style.display='block';loreBox.innerHTML=`<strong>${vi('scroll',14)} Registro Atualizado: ${loreObj.name}</strong><details><summary style="cursor:pointer;font-weight:800">Ler história</summary>${loreObj.clue}</details>${objMsg?`<br><span style="color:#34d399;font-weight:800;">${vi('check',12)} ${objMsg}</span>`:''}`}
   else if(objMsg){loreBox.style.display='block';loreBox.innerHTML=`<strong style="color:#34d399;">${vi('star',14)} Bônus Tático</strong>${objMsg}`}
   else loreBox.style.display='none';
 
@@ -2793,7 +2843,7 @@ function onCombatVictory(){
   const titleTxt=isSecret?'INIMIGO SECRETO ABATIDO!':(node&&node.mandatoryElite?eliteWinName:(node&&node.optionalElite?'ELITE OPCIONAL ABATIDO!':(isMiniElite?'MINI ELITE DERROTADO!':'SETOR CONQUISTADO')));
   document.getElementById('reward-title').innerHTML=`${vi(isSecret?'void':'cleaver',20)} ${titleTxt} (+${credGain} Créd.)`;
   document.getElementById('reward-scene-art').innerHTML=getSceneSVG(isSecret?'secret':(ch===3?'nexus':'victory'));
-  document.getElementById('reward-desc').textContent=isSecret?'Escolha 1 Carta Rara (+), Aprimore ou pegue +22 Créditos:':'Escolha 1 Carta (60% Comum / 30% Inc. / 10% Rara), Aprimore ou pegue +22 Créditos:';
+  document.getElementById('reward-desc').textContent=isSecret?'Escolha 1 (rara):':'Escolha 1:';
   const row=document.getElementById('reward-cards');row.innerHTML='';
   const unlockedPool=getUnlockedRewardPool();
   const rMode=isSecret?'secret':((isElite||isMiniElite)?'elite':'normal');
