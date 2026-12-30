@@ -1,0 +1,16 @@
+#guide{display:flex;justify-content:center;gap:18px;align-items:baseline;flex-wrap:wrap;padding:2px 8px}
+#guide b{font-size:1rem}
+#guide .bad{color:#ff6b78}
+#guide .good{color:#6ee7b7}
+#guide span{color:#cbd5e1;font-size:.85rem}
+#btn-end-turn.pulse{outline:3px solid #fde047;outline-offset:3px;animation:endp 1s infinite alternate}
+@keyframes endp{to{scale:1.06}}
+.preview{position:absolute;inset:35% 0 auto;text-align:center;font:800 2rem sans-serif;color:#fff;-webkit-text-stroke:5px #b3132b;paint-order:stroke fill;z-index:9;pointer-events:none}
+#easy{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px}
+#easy>b{width:100%;text-align:center}
+#easy button{display:flex;flex-direction:column;gap:2px;padding:10px 16px;min-width:150px;background:#1b1526;color:#fff;border:2px solid #3b3150;border-radius:8px;cursor:pointer}
+#easy button.on{border-color:#e11d35;background:#3a1220}
+#easy small{opacity:.75}
+.deckbuilder-shell.simple :is(.db-toolbar,.db-right-col,.db-target-switch,.db-status-bar,.db-resonance-box){display:none!important}
+.deckbuilder-shell.simple .db-left-col{width:100%!important;max-width:620px;margin:0 auto;flex:1}
+.deckbuilder-shell.simple .db-main{display:flex!important;justify-content:center;overflow:auto}

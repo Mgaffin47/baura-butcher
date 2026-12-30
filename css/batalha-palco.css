@@ -1,0 +1,131 @@
+/* TELA DE BATALHA — todas as regras desta tela estão aqui */
+#screen-combat{--z:1;--foe:min(32vh,270px);--floor:250px}
+#screen-combat.active{display:block;position:relative;padding:0;overflow:hidden;min-height:0}
+#screen-combat [hidden]{display:none!important}
+#screen-combat .arena{position:absolute;inset:34px 0 var(--floor) 0;display:flex;align-items:flex-end;justify-content:space-between;padding:0 7vw;gap:4vw;background:none;border:0}
+#screen-combat .player-zone,#screen-combat .enemy-card{background:none!important;border:0!important;box-shadow:none!important;clip-path:none!important;backdrop-filter:none;padding:0;margin:0}
+#screen-combat .player-zone{display:flex;flex-direction:column;align-items:center;gap:3px;width:max(200px,calc(var(--foe) * .9))}
+#screen-combat .portrait-frame{position:relative;width:auto;height:calc(var(--foe) * 1.25);background:none;border:0;box-shadow:none;overflow:visible}
+#screen-combat .hero-stand{height:100%;width:auto;display:block;filter:drop-shadow(0 14px 10px #000c)}
+#screen-combat .portrait-frame>svg{height:100%;width:auto}
+#screen-combat .player-nameplate{display:none}
+#screen-combat .bars-stack{width:190px;gap:2px}
+#screen-combat .bar-label{font-size:.7rem;text-shadow:0 1px 3px #000}
+#screen-combat .bar-track{height:12px;border-radius:6px;border:1px solid #000}
+#screen-combat .defenses-row{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;max-width:240px}
+#screen-combat .btn-tension-release:disabled{display:none}
+#screen-combat .btn-tension-release{padding:4px 12px;border-radius:14px;font-size:.72rem}
+#screen-combat .enemies-zone{display:flex;align-items:flex-end;justify-content:flex-end;gap:2vw;flex:1;min-width:0}
+#screen-combat .enemy-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;flex:0 1 var(--foe);min-width:0;cursor:pointer;overflow:visible}
+#screen-combat .enemy-card.dead{opacity:.2}
+#screen-combat .intent-pill{position:static;transform:none;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;max-width:100%;background:#000a!important;border:0;border-radius:14px;padding:3px 10px;font-size:.95rem;font-weight:900;text-align:center;line-height:1.15;clip-path:none;white-space:normal}
+#screen-combat .enemy-portrait{width:100%;height:var(--foe);background:none!important;border:0!important;box-shadow:none!important;border-radius:0;overflow:visible;filter:drop-shadow(0 12px 8px #000b)}
+#screen-combat .enemy-portrait>svg{width:100%;height:100%}
+#screen-combat .enemy-portrait rect[width="120"][height="120"]{display:none}
+#screen-combat .enemy-class-badge{display:none}
+#screen-combat .enemy-card .bar-track{width:100%}
+#screen-combat .enemy-card>div:not(.intent-pill):not(.preview):not(.exec-mark-tag){width:100%}
+#screen-combat .enemy-name{font-size:.72rem;font-weight:700;opacity:.85;text-align:center;line-height:1.15;white-space:normal;text-shadow:0 1px 3px #000}
+#screen-combat .enemy-statuses{display:flex;flex-wrap:wrap;justify-content:center;gap:3px}
+#screen-combat .enemy-card.targetable .enemy-portrait{filter:drop-shadow(0 0 8px #ff4d5e)}
+#screen-combat .preview{position:absolute;left:50%;top:40%;translate:-50%;background:#e11d35;color:#fff;padding:2px 12px;border-radius:8px;font-size:1.6rem;font-weight:900;pointer-events:none;z-index:9}
+
+#screen-combat .combat-hud-bar{display:contents}
+#screen-combat .energy-box,#screen-combat .pile-buttons{display:contents}
+#screen-combat .energy-orb{position:absolute;left:2vw;bottom:110px;width:86px;height:86px;display:grid;place-items:center;z-index:6}
+#screen-combat .energy-orb svg{position:absolute;inset:0;width:100%;height:100%}
+#screen-combat .energy-orb span{position:relative;font-size:1.5rem;font-weight:900;text-shadow:0 2px 4px #000}
+#screen-combat .btn-force{position:absolute;left:2vw;bottom:205px;z-index:6;font-size:.7rem;padding:6px 10px;border-radius:8px}
+#screen-combat #exhaust-warning{position:absolute;left:2vw;bottom:240px;z-index:6}
+#screen-combat .btn-pile{position:absolute;z-index:8;width:52px;height:68px;bottom:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-size:0;border-radius:8px;border:2px solid #e8e4ee;background:linear-gradient(150deg,#4a2a63,#1d1226);color:#fff;clip-path:none;opacity:1;box-shadow:4px -4px 0 #2a1838,4px -4px 0 2px #e8e4ee66!important}
+#screen-combat .btn-pile>span[id$="count"]{font-size:1.35rem;font-weight:900}
+#screen-combat .btn-pile>span[id^="ico"]{display:none}
+#screen-combat .btn-pile::after{font-size:.55rem;font-weight:800;text-transform:uppercase}
+#screen-combat .btn-pile[onclick*="'draw'"]{left:1.5vw}#screen-combat .btn-pile[onclick*="'draw'"]::after{content:"Compra"}
+#screen-combat .btn-pile[onclick*="'discard'"]{right:1.5vw}#screen-combat .btn-pile[onclick*="'discard'"]::after{content:"Descarte"}
+#screen-combat .btn-pile[onclick*="'deck'"]{display:none}
+#screen-combat .btn-pile[onclick*="openRules"]{top:40px;right:12px;bottom:auto;width:32px;height:32px;border-radius:50%;font-size:1rem;box-shadow:none!important}
+#screen-combat #combat-remaining-tag{display:none}
+#screen-combat .btn-end-turn{position:absolute;right:1.5vw;bottom:110px;z-index:8;padding:12px 22px;font-size:.95rem;font-weight:900;border-radius:10px!important;border:2px solid #ffd27a!important;background:linear-gradient(#c2293a,#7d101d)!important;color:#fff;clip-path:none!important}
+#screen-combat #btn-end-turn.pulse{outline:3px solid #fde047;outline-offset:3px}
+
+#screen-combat #guide{position:absolute;right:1.5vw;bottom:170px;z-index:7;display:flex;flex-direction:column;align-items:flex-end;gap:2px;margin:0;padding:0;text-align:right;text-shadow:0 1px 4px #000;pointer-events:none}
+#screen-combat #guide b{font-size:.85rem}#screen-combat #guide .bad{color:#ff7b86}#screen-combat #guide .good{color:#6ee7b7}
+#screen-combat #guide span{display:none}
+#screen-combat .target-banner{position:absolute;top:34px;left:50%;translate:-50%;transform:none;white-space:nowrap;z-index:12;font-size:.75rem;padding:4px 10px;border-radius:20px;bottom:auto}
+#screen-combat .target-banner:not(.active){display:none}
+
+#screen-combat .hand-zone{position:absolute;left:150px;right:150px;bottom:0;height:auto;min-height:0;display:flex;justify-content:center;align-items:flex-end;padding:0;margin:0;overflow:visible;zoom:var(--z);background:none;border:0;z-index:7;pointer-events:none}
+#screen-combat .hand-zone .card{pointer-events:auto;flex:none;width:146px;min-width:146px;height:204px;margin-bottom:-18px;transform-origin:50% 100%;transform:translateY(var(--y,0)) rotate(var(--r,0deg));transition:transform .15s,filter .15s;translate:none;touch-action:none;-webkit-user-select:none;user-select:none}
+@media (hover:hover){#screen-combat .hand-zone .card:hover{transform:translateY(-52px) scale(1.22);z-index:20;translate:none}}
+#screen-combat .hand-zone .card.cannot{filter:grayscale(.85) brightness(.6)}
+#screen-combat .hand-zone .card.selected{transform:translateY(-48px) scale(1.15);z-index:19}
+
+@media (min-height:850px) and (min-width:1100px){#screen-combat{--z:1.15;--floor:300px}}
+@media (max-width:700px) and (orientation:portrait){
+  #screen-combat{--z:.74;--foe:min(17vh,27vw);--floor:300px}
+  #screen-combat .arena{flex-direction:column-reverse;align-items:center;justify-content:center;gap:2vh;padding:0 6px}
+  #screen-combat .player-zone{display:grid;grid-template-columns:auto 190px;align-items:end;justify-items:center;width:auto;column-gap:10px}
+  #screen-combat .portrait-frame{grid-row:span 3;height:min(19vh,160px)}
+  #screen-combat .enemies-zone{flex:none;width:100%;justify-content:center;gap:8px}
+  #screen-combat .intent-pill{font-size:.75rem;padding:2px 6px}
+  #screen-combat .hand-zone{left:4px;right:4px}
+  #screen-combat .energy-orb{bottom:178px;left:8px;width:64px;height:64px}
+  #screen-combat .btn-force{left:8px;bottom:250px}
+  #screen-combat .btn-end-turn{right:8px;bottom:184px;padding:10px 14px;font-size:.8rem}
+  #screen-combat #guide{right:8px;bottom:232px}
+  #screen-combat .btn-pile{bottom:176px;width:38px;height:48px}
+  #screen-combat .btn-pile[onclick*="'draw'"]{left:82px}
+  #screen-combat .btn-pile[onclick*="'discard'"]{right:auto;left:132px}
+}
+@media (max-height:500px){
+  #screen-combat{--z:.6;--foe:min(30vh,115px);--floor:124px}
+  #screen-combat .arena{inset:24px 0 var(--floor) 0;padding:0 2vw;gap:2vw}
+  #screen-combat .player-zone{display:grid;grid-template-columns:auto 130px;align-items:end;width:auto;column-gap:6px}
+  #screen-combat .portrait-frame{grid-row:span 3;height:min(36vh,140px)}
+  #screen-combat .bars-stack{width:130px}
+  #screen-combat .intent-pill{font-size:.68rem;padding:1px 6px}
+  #screen-combat .enemy-name{font-size:.6rem}
+  #screen-combat .hand-zone{left:120px;right:120px}
+  #screen-combat .energy-orb{width:46px;height:46px;bottom:68px;left:10px}
+  #screen-combat .energy-orb span{font-size:1rem}
+  #screen-combat .btn-pile{width:34px;height:44px;bottom:8px}
+  #screen-combat .btn-end-turn{bottom:60px;padding:7px 10px;font-size:.68rem;right:8px}
+  #screen-combat #guide{right:8px;bottom:96px}#screen-combat #guide b{font-size:.62rem}
+  #screen-combat .btn-force{left:64px;bottom:96px;font-size:.58rem;padding:3px 6px}
+}
+
+/* Raridade pela cor da faixa do nome, como no Slay the Spire */
+.card .card-title{border-radius:4px;padding:1px 6px}
+.card[data-rar="comum"] .card-title{background:#4b5263}
+.card[data-rar="incomum"] .card-title{background:#1f6f9e}
+.card[data-rar="rara"] .card-title{background:#b8860b}
+.card[data-rar="suprema"] .card-title,.card[data-rar^="aura suprema"] .card-title{background:#b01e46}
+
+/* Pausa */
+#pause-box{display:flex;flex-direction:column;gap:10px;width:min(340px,78vw);margin:0 auto}
+#pause-box button{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;padding:12px;border-radius:10px;border:1px solid #ffffff40;background:#ffffff12;color:#fff;font-weight:800;font-size:1rem;cursor:pointer}
+#pause-box small{font-weight:500;font-size:.75rem;opacity:.75}
+#pause-box .go{background:#a81c2b;border-color:#ffd27a}#pause-box .danger{color:#ff8a95;border-color:#e11d35}
+
+/* Montagem do baralho: não repetir os botões de estilo */
+.deckbuilder-shell:not(.simple) #easy{display:none}
+/* garantir a direção do palco (regras antigas empilhavam) */
+@media (orientation:landscape){#screen-combat .arena{flex-direction:row!important;align-items:flex-end}#screen-combat .enemies-zone{width:auto;flex-direction:row}}
+@media (max-height:700px) and (min-width:701px){#screen-combat{--z:.95}#screen-combat .hand-zone .card{margin-bottom:-6px}}
+@media (max-height:500px){#screen-combat{--z:.56}}
+@media (orientation:portrait) and (max-width:700px){#screen-combat .hand-zone .card{margin-bottom:-8px}}
+@media (max-height:500px){
+  #screen-combat{--foe:min(19vh,110px);--floor:104px}
+  #screen-combat .arena{inset:4px 0 var(--floor) 0}
+  #screen-combat .portrait-frame{height:min(27vh,120px)}
+  #screen-combat .intent-pill,#screen-combat .enemy-card{gap:1px}
+  #screen-combat .enemy-name{line-height:1}
+  #screen-combat .btn-pile[onclick*="openRules"]{top:4px}
+}
+@media (max-height:500px){
+  #screen-combat .arena{padding:0 16px 0 72px}
+  #screen-combat .enemy-card{flex:0 1 150px}
+  #screen-combat{--foe:min(25vh,120px);--floor:96px}
+  #screen-combat .intent-pill{white-space:nowrap;font-size:.64rem}
+}

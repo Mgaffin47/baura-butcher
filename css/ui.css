@@ -1,0 +1,17 @@
+/* Interface própria: a Lista e o corte. Menos caixas, hierarquia clara. */
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:#5b2a6e}
+*{scrollbar-color:#5b2a6e transparent}
+/* PAINÉIS: sem moldura dentro de moldura */
+.hub-container.vec-panel,.compendium-shell.vec-panel,.deckbuilder-shell.vec-panel,.settings-panel.vec-panel{border:0!important;border-top:4px solid #e11d35!important;clip-path:polygon(0 0,100% 0,100% calc(100% - 28px),calc(100% - 28px) 100%,0 100%);background:#0b0910ee!important;box-shadow:none!important}
+.db-left-col,.db-right-col,.db-slots-grid{background:none!important;border:0!important}
+.comp-tab,.db-filter-bar button{background:none!important;border:0!important;border-bottom:3px solid transparent!important;clip-path:none!important}
+.comp-tab.active,.db-filter-bar button.active{border-bottom-color:#e11d35!important;color:#fff}
+.comp-tab .vi,.db-resonance-box .vi{display:none}
+/* MAPA: etiquetas de frigorífico em vez de caixas */
+.map-board{background:none!important;border:0!important}
+.map-node,.map-node.available{clip-path:polygon(18px 0,calc(100% - 18px) 0,100% 18px,100% 100%,0 100%,0 18px)!important;border:0!important;border-top:4px solid #485266!important;animation:none!important;background:#16121d!important;box-shadow:none!important}
+.map-node.available{border-top-color:#e11d35!important;background:#4a1420!important}
+.map-node::before{content:"";position:absolute;top:5px;left:50%;width:7px;height:7px;margin-left:-4px;border-radius:50%;background:#000}
+@media (min-height:600px){#screen-stages .hub-container{width:96vw!important;max-width:none!important;height:calc(100vh - 100px)}#screen-stages .map-board{flex:1;min-height:0;align-items:center;font-size:1.1rem}.map-node{width:180px;min-width:180px;padding:22px 8px}}
+
+

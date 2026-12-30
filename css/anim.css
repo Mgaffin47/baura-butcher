@@ -1,0 +1,33 @@
+/* usa translate/scale/rotate para não brigar com o transform do layout */
+@media (prefers-reduced-motion:no-preference){
+.an-screen{animation:scr .35s ease-out}@keyframes scr{from{opacity:0;scale:1.03}}
+.an-screen .chapter-card{animation:left .45s calc(var(--i,0)*80ms) backwards cubic-bezier(.2,.9,.3,1.3)}@keyframes left{from{opacity:0;translate:-60px 0}}
+.an-screen :is(.map-node,.reward-cards-row>*,.choices-grid>*){animation:pop .45s calc(var(--i,0)*60ms) backwards cubic-bezier(.2,.9,.3,1.4)}@keyframes pop{from{opacity:0;scale:.5}}
+#modal-overlay .modal-box,#tooltip>*{animation:pop .22s ease-out}
+button{transition:scale .12s,filter .12s}button:not(:disabled):hover{filter:brightness(1.18)}button:not(:disabled):active{scale:.94}
+.card{transition:translate .18s,filter .18s}
+@media (hover:hover){.card:hover{translate:0 -10px;filter:brightness(1.12)}}
+.card .card-art svg{transition:scale .25s}.card:hover .card-art svg{scale:1.1}
+.bar-fill{transition:width .5s cubic-bezier(.3,.8,.3,1)}
+#player-portrait>svg{animation:breathe 3.4s ease-in-out infinite;transform-origin:bottom}
+.enemy-card:not(.dead) .enemy-portrait>svg{animation:breathe 3.2s var(--idle,0s) ease-in-out infinite;transform-origin:bottom}
+@keyframes breathe{50%{scale:1.012 1.035;translate:0 -3px}}
+.intent-pill{animation:bob 1.6s var(--idle,0s) ease-in-out infinite}@keyframes bob{50%{translate:0 -4px}}
+#energy-orb{animation:orb 2.4s ease-in-out infinite}@keyframes orb{50%{scale:1.07}}
+.card.an-deal{animation:deal .4s var(--d) backwards cubic-bezier(.2,.9,.3,1.25)}@keyframes deal{from{opacity:0;translate:-40vw 60px;rotate:-25deg;scale:.6}}
+.an-enter{animation:enter .55s var(--d) both cubic-bezier(.2,.9,.3,1.3)}@keyframes enter{from{opacity:0;translate:0 -70px;scale:.8}}
+.enemy-card.an-lunge{animation:lunge .52s var(--d) both;z-index:5}@keyframes lunge{30%{translate:30px 0;rotate:4deg}55%{translate:-90px 10px;scale:1.1;rotate:-7deg}}
+.enemy-card.an-shoot{animation:shoot .52s var(--d) both}@keyframes shoot{25%{translate:-18px 0;filter:brightness(2.2)}45%{translate:22px 0;rotate:3deg}}
+.an-cast{animation:cast .52s var(--d) both}@keyframes cast{50%{scale:1.09;translate:0 -10px;filter:brightness(1.6) drop-shadow(0 0 18px #c77dff)}}
+.an-strike{animation:strike .48s var(--d) both;z-index:5}@keyframes strike{25%{translate:-22px 0;rotate:-5deg}55%{translate:80px -6px;rotate:6deg;scale:1.1;filter:brightness(1.4)}}
+.an-hit,.an-hurt{animation:hit .45s var(--d) both}@keyframes hit{10%{translate:-14px 0;filter:brightness(2.6) saturate(0)}30%{translate:12px 0;filter:sepia(1) saturate(6) hue-rotate(-40deg)}55%{translate:-8px 0}75%{translate:5px 0}}
+.an-heal{animation:heal .7s var(--d) both}@keyframes heal{45%{filter:drop-shadow(0 0 20px #34d399) brightness(1.3);scale:1.05}}
+.an-guard{animation:guard .6s var(--d) both}@keyframes guard{40%{filter:drop-shadow(0 0 18px #38bdf8) brightness(1.3);scale:.95}}
+.an-burst{animation:burst .8s var(--d) both}@keyframes burst{30%{scale:.92}55%{scale:1.18;filter:drop-shadow(0 0 30px #ff384c) brightness(1.7)}}
+.enemy-card.an-die{animation:die .9s var(--d) both}@keyframes die{15%{filter:brightness(3)}35%{rotate:-6deg}100%{rotate:14deg;translate:0 30px;scale:.9;filter:grayscale(1) brightness(.6)}}
+.an-flee{animation:flee .6s var(--d) both}@keyframes flee{to{translate:140px 0;opacity:.3}}
+}
+.fx{position:fixed;z-index:9995;pointer-events:none;display:block}
+body[data-blood=normal] .enemy-card.dead .enemy-portrait,body[data-blood=intense] .enemy-card.dead .enemy-portrait{background:radial-gradient(ellipse at 50% 88%,#8a0010 30%,transparent 62%),#120608!important}
+body[data-anim=some] :is(.enemy-portrait>svg,#player-portrait>svg,.intent-pill,#energy-orb){animation:none!important}
+body[data-anim=none] *,body[data-anim=none] *::before,body[data-anim=none] *::after{animation:none!important;transition:none!important}

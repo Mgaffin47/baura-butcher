@@ -1,0 +1,14 @@
+/* Acabamento: mesmas cores e layout, menos brilho e menos enfeite */
+
+
+button{box-shadow:none!important;}
+
+#screen-menu .menu-btn-stack button{font-size:1.15rem}
+.vi svg{filter:none!important}
+.menu-hero-png{filter:drop-shadow(0 12px 18px #000a)!important;object-fit:contain}
+/* partículas e faísca do fundo */
+#vector-arena-bg circle,.ambient-particle,.bg-particle{display:none}
+/* ilustração do menu à vista */
+#menu-butcher-hero,#menu-butcher-hero .menu-hero-png{opacity:1!important;mix-blend-mode:normal!important}
+#menu-butcher-hero{z-index:1}
+@media (orientation:landscape){body #screen-menu .menu-hero-panel{opacity:1;right:2vw;width:46vw}}
