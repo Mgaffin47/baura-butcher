@@ -26,7 +26,7 @@ let metaState=loadMeta();
 
 function defaultCheatState(){
   return{
-    admin:false,randomMode:false,allCards:false,godMode:false,eliteMode:false,
+    admin:false,memorias:false,randomMode:false,allCards:false,godMode:false,eliteMode:false,
     burroAchievement:false,utk:false,aleatorio:false,cardRarityOverrides:null,
     supremo:false,hardMode:false,imortal:false,infinito:false,sangria:false
   };
@@ -81,7 +81,7 @@ function isRelicUnlocked(id){
   return !u||metaState.metaPoints>=u.points||metaState.unlockedIds.includes(u.id);
 }
 function isMemoryUnlocked(memId){
-  if(cheatState.admin)return true;
+  if(cheatState.admin||cheatState.memorias)return true;
   const m=MEMORY_ARCHIVE.find(x=>x.id===memId);
   return !m||metaState.metaPoints>=m.cost;
 }
@@ -136,6 +136,7 @@ function getAchVectorIcon(a,sz=22){return vi(ACH_VICON[a.id]||'trophy',sz)}
 function getActiveCheatsList(){
   const list=[];
   if(cheatState.admin)list.push('ADMIN');
+  if(cheatState.memorias)list.push('MEMORIAS');
   if(cheatState.randomMode)list.push('RANDOM MODE');
   if(cheatState.allCards)list.push('CARDS');
   if(cheatState.godMode)list.push('GOD MOD');
@@ -201,6 +202,10 @@ function applyCheatCode(raw){
   if(code==='ADMIN'){
     cheatState.admin=true;
     msg='ADMIN ATIVADO! Todos os capítulos, cartas, relíquias, memórias e conquistas padrão desbloqueados.';
+    AudioFX.supremeSpawn();
+  }else if(code==='MEMORIAS'){
+    cheatState.memorias=true;
+    msg='MEMORIAS ATIVADO! Todas as memórias de Lia e todas as cutscenes foram desbloqueadas no Compêndio. O progresso original foi preservado.';
     AudioFX.supremeSpawn();
   }else if(code==='RANDOM MODE'){
     cheatState.randomMode=true;
@@ -538,7 +543,7 @@ function animLoop(){
 let currentCompTab='cards';
 let enemyCompendiumChapter=1;
 function openCompendium(){AudioFX.click();if(tutorialState.active)cleanupTutorialOverlay();showScreen('screen-compendium');switchCompTab('cards')}
-function switchCompTab(tab){AudioFX.click();currentCompTab=tab;['cards','enemies','meta','achievements','log'].forEach(t=>{const el=document.getElementById(`tab-btn-${t}`);if(el)el.classList.toggle('active',tab===t)});renderCompendiumBody()}
+function switchCompTab(tab){AudioFX.click();currentCompTab=tab;['cards','enemies','memories','meta','achievements','log'].forEach(t=>{const el=document.getElementById(`tab-btn-${t}`);if(el)el.classList.toggle('active',tab===t)});renderCompendiumBody()}
 function setEnemyCompendiumChapter(ch){AudioFX.click();enemyCompendiumChapter=Math.max(1,Math.min(3,Number(ch)||1));renderCompendiumBody()}
 
 function renderCompendiumBody(){
@@ -598,11 +603,12 @@ function renderCompendiumBody(){
     const visibleAch=ACHIEVEMENTS.filter(a=>!a.hidden||isAchievementUnlocked(a));
     const unlockedCount=visibleAch.filter(a=>isAchievementUnlocked(a)).length;
     body.innerHTML=`<div class="meta-stats-row"><div class="meta-pill">${vi('trophy',15)} Conquistas: <span style="color:#fde047;">${unlockedCount}/${visibleAch.length}</span></div><div class="meta-pill">Capítulo mais avançado: <span style="color:#38bdf8;">${getEffectiveMaxChapter()}/3</span></div><div class="meta-pill">Vitórias: Cap.1 (${metaState.chapterWins[1]||0}) • Cap.2 (${metaState.chapterWins[2]||0}) • Cap.3 (${metaState.chapterWins[3]||0})</div></div><div class="achievement-grid">${visibleAch.map(a=>{const ok=isAchievementUnlocked(a);const burroCls=(a.id==='ate_me_dao_burro'&&ok)?'hidden-burro':'';return `<div class="achievement-card ${ok?'unlocked':'locked'} ${burroCls}"><div class="achievement-icon">${ok?getAchVectorIcon(a,24):vi('lock',22)}</div><div><h4>${a.name}</h4><p>${a.desc}</p><span>${ok?'CONQUISTADA':'POR CONQUISTAR'}</span></div></div>`}).join('')}</div>`;
+  }else if(currentCompTab==='memories'){
+    const vistas=Cutscenes.seen();
+    const cuts=Object.entries(Cutscenes.list).map(([id,c])=>vistas[id]?`<div class="memory-card"><h4>${vi('eye',14)} ${c.name}</h4><button class="btn-top" onclick="Cutscenes.play('${id}')">▶ Assistir</button></div>`:`<div class="memory-card locked"><h4>${vi('lock',14)} ??????</h4><p>Bloqueada — assista uma vez na história.</p></div>`).join('');
+    const textos=MEMORY_ARCHIVE.map(m=>{const ok=isMemoryUnlocked(m.id);return `<div class="memory-card ${ok?'':'locked'}"><h4>${ok?vi('eye',14):vi('lock',14)} ${m.title}</h4><p>${ok?m.text:`Bloqueada — <strong>${m.cost} Fragmentos de Memória</strong>.`}</p></div>`}).join('');
+    body.innerHTML=`<h3 style="margin:0 0 10px;color:#e9d5ff;">Cutscenes</h3><div class="memory-grid">${cuts}</div><h3 style="margin:14px 0 10px;color:#e9d5ff;">Memórias de Lia</h3><div class="memory-grid">${textos}</div>`;
   }else if(currentCompTab==='meta'){
-    const memHtml=MEMORY_ARCHIVE.map(m=>{
-      const ok=isMemoryUnlocked(m.id);
-      return `<div class="memory-card ${ok?'':'locked'}"><h4>${ok?vi('eye',14):vi('lock',14)} ${m.title}</h4><p>${ok?m.text:`Bloqueada — Acumule <strong>${m.cost} Fragmentos de Memória</strong> jogando (mesmo ao perder!).`}</p></div>`;
-    }).join('');
     const nonMemUnlocks=META_UNLOCKS.filter(u=>u.type!=='memory');
     const unlockedCount=nonMemUnlocks.filter(u=>u.type==='card'?isCardUnlocked(u.targetId):isRelicUnlocked(u.targetId)).length;
     const unHtml=nonMemUnlocks.map(u=>{
@@ -610,10 +616,10 @@ function renderCompendiumBody(){
       const reqStr=u.chapterRequired?`Cap. ${u.chapterRequired} + ${u.points} Frag.`:`${u.points} Frag.`;
       return `<div class="summary-item" style="border-color:${ok?'#10b981':'#334155'};opacity:${ok?1:.62};">${ok?vi('check',15):vi('lock',15)} <span><strong>${u.label}</strong> (${ok?'Desbloqueado':reqStr})</span></div>`;
     }).join('');
-    body.innerHTML=`<div class="meta-stats-row"><div style="display:flex;gap:10px;flex-wrap:wrap;"><div class="meta-pill">${vi('star',15)} Fragmentos de Memória: <span style="color:#fde047;">${metaState.metaPoints}</span></div><div class="meta-pill">${vi('skull',15)} Invasões: ${metaState.runsPlayed}</div><div class="meta-pill">${vi('crown',15)} Vitórias: ${metaState.wins}</div></div><button class="btn-top active-censura" onclick="openResetMetaModal()">${vi('trash',14)} Resetar Dados (Memórias &amp; Cartas)</button></div><h3 style="margin:0 0 10px;color:#e9d5ff;">Arquivo de Memórias Dela (Lia)</h3><div class="memory-grid">${memHtml}</div><h3 style="margin:12px 0 10px;color:#fde68a;">Desbloqueios de Arsenal (${unlockedCount}/${nonMemUnlocks.length})</h3><div class="summary-grid" style="margin:0;">${unHtml}</div>`;
+    body.innerHTML=`<div class="meta-stats-row"><div style="display:flex;gap:10px;flex-wrap:wrap;"><div class="meta-pill">${vi('star',15)} Fragmentos de Memória: <span style="color:#fde047;">${metaState.metaPoints}</span></div><div class="meta-pill">${vi('skull',15)} Invasões: ${metaState.runsPlayed}</div><div class="meta-pill">${vi('crown',15)} Vitórias: ${metaState.wins}</div></div><button class="btn-top active-censura" onclick="openResetMetaModal()">${vi('trash',14)} Resetar Dados (Memórias &amp; Cartas)</button></div><h3 style="margin:12px 0 10px;color:#fde68a;">Desbloqueios de Arsenal (${unlockedCount}/${nonMemUnlocks.length})</h3><div class="summary-grid" style="margin:0;">${unHtml}</div>`;
   }else{
     const activeCheats=getActiveCheatsList();
-    body.innerHTML=`<div class="changelog-entry"><h4>v3.1.2 — Capa Vol. 1 padrão, Tutorial de Efeitos &amp; Ecrã Inteiro</h4><ul><li><strong>Capa Vol. 1 como padrão:</strong> novo início usa automaticamente a estrutura Capa Vol. 1; as outras estruturas continuam disponíveis nas Configurações.</li><li><strong>Tutorial animado de Efeitos:</strong> nova entrada na Central de Treinamento para aprender buffs, debuffs, sangramento, fraqueza, vulnerabilidade, contaminação, força e bloqueio.</li><li><strong>Atalho de ecrã inteiro:</strong> ícone pequeno e discreto no canto superior direito do menu, com alternância para entrar e sair do modo ecrã inteiro.</li></ul></div><div class="changelog-entry"><h4>v3.0 — Reformulação Visual, Menu Estrutural, Tensão 100% &amp; Drag Corrigido</h4><ul><li><strong>Protagonista &amp; Tema Capa Original:</strong> expressão feroz com olheiras profundas; no tema Rubro usa <em>imagens/BAURA.png</em>; título em vermelho e roxo.</li><li><strong>Tensão 100% Caótica:</strong> mensagem gigante animada, tremor contínuo e partículas roxas emanando do protagonista.</li><li><strong>Estrutura padrão:</strong> Capa Vol. 1 passa a ser o layout inicial do menu, mantendo as restantes opções nas Configurações.</li><li><strong>3 Novos Temas Estruturais de Menu:</strong> Capa Vol. 1, Dossiê Setor 9 e Altar NEXUS nas Configurações.</li><li><strong>Planos de Fundo por Capítulo:</strong> cenários exclusivos para Capítulo 1, 2 e 3 + 26 inimigos redesenhados.</li><li><strong>Deckbuilder Clean &amp; Drag Preciso:</strong> montagem minimalista e intuitiva; removida a seta e corrigido alinhamento 1:1 da carta no cursor.</li></ul></div><div class="log-adm-footer"><span style="font-size:.74rem;color:#64748b;">Versão v3.1.2 • Atualização de Interface e Tutoriais ${activeCheats.length?`• Cheats ativos: ${activeCheats.join(', ')}`:''}</span><button class="btn-only-adm" onclick="openCheatModal()">ONLY ADM</button></div>`;
+    body.innerHTML=`<div class="changelog-entry"><h4>v3.1.3 — Abertura Cinematográfica • Volume 1</h4><ul><li><strong>Nova cutscene de abertura:</strong> ao iniciar o jogo, surge um ecrã preto com apenas o botão INICIAR; depois começa uma sequência cinematográfica antes do menu principal.</li><li><strong>Narrativa sem narrador:</strong> contexto apresentado através de cenários animados, frases curtas no ecrã, alertas visuais e ambiente misterioso, sem revelar detalhes importantes da história.</li><li><strong>Transição para o menu:</strong> o título BAURA BUTCHER — VOLUME 1 aparece no final e desaparece num fade suave para revelar o menu.</li></ul></div><div class="changelog-entry"><h4>v3.1.2 — Capa Vol. 1 padrão, Tutorial de Efeitos &amp; Ecrã Inteiro</h4><ul><li><strong>Capa Vol. 1 como padrão:</strong> novo início usa automaticamente a estrutura Capa Vol. 1; as outras estruturas continuam disponíveis nas Configurações.</li><li><strong>Tutorial animado de Efeitos:</strong> nova entrada na Central de Treinamento para aprender buffs, debuffs, sangramento, fraqueza, vulnerabilidade, contaminação, força e bloqueio.</li><li><strong>Atalho de ecrã inteiro:</strong> ícone pequeno e discreto no canto superior direito do menu, com alternância para entrar e sair do modo ecrã inteiro.</li></ul></div><div class="changelog-entry"><h4>v3.0 — Reformulação Visual, Menu Estrutural, Tensão 100% &amp; Drag Corrigido</h4><ul><li><strong>Protagonista &amp; Tema Capa Original:</strong> expressão feroz com olheiras profundas; no tema Rubro usa <em>imagens/BAURA.png</em>; título em vermelho e roxo.</li><li><strong>Tensão 100% Caótica:</strong> mensagem gigante animada, tremor contínuo e partículas roxas emanando do protagonista.</li><li><strong>Estrutura padrão:</strong> Capa Vol. 1 passa a ser o layout inicial do menu, mantendo as restantes opções nas Configurações.</li><li><strong>3 Novos Temas Estruturais de Menu:</strong> Capa Vol. 1, Dossiê Setor 9 e Altar NEXUS nas Configurações.</li><li><strong>Planos de Fundo por Capítulo:</strong> cenários exclusivos para Capítulo 1, 2 e 3 + 26 inimigos redesenhados.</li><li><strong>Deckbuilder Clean &amp; Drag Preciso:</strong> montagem minimalista e intuitiva; removida a seta e corrigido alinhamento 1:1 da carta no cursor.</li></ul></div><div class="log-adm-footer"><span style="font-size:.74rem;color:#64748b;">Versão v3.1.4 • Abertura Cinematográfica</span><button class="btn-only-adm" onclick="openCheatModal()">ONLY ADM</button></div>`;
   }
 }
 

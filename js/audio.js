@@ -26,6 +26,8 @@ const MUSIC_LIBRARY={melancolicas:['P1.mp3','P2.mp3','P3.mp3'],aura:['A1.mp3','A
 
 const MusicPlayer=(()=>{
   const audio=new Audio();audio.preload='auto';
+  // enquanto uma cutscene roda, a música do jogo fica parada
+  let held=false;const realPlay=audio.play.bind(audio);audio.play=()=>held?Promise.resolve():realPlay();
   let currentCategory=settings.musicCategory,currentTrack=null,startedByUser=false,errorCountInRow=0;
   const customTracks={melancolicas:[],aura:[],normais:[]};
   function getTracksForCategory(cat){if(customTracks[cat]&&customTracks[cat].length>0)return customTracks[cat];const base=MUSIC_FOLDERS[cat]||'';return(MUSIC_LIBRARY[cat]||[]).map(file=>({name:file,url:base+encodeURIComponent(file)}))}
@@ -47,6 +49,7 @@ const MusicPlayer=(()=>{
     setEnabled(val){settings.musicEnabled=val;applyVolume();if(!val){audio.pause();updateStatusUI()}else if(startedByUser){if(!currentTrack)playRandomFromCurrent();else{const p=audio.play();if(p&&p.catch)p.catch(()=>{});updateStatusUI()}}else updateStatusUI()},
     setVolume(val){settings.musicVolume=val;applyVolume()},nextTrack(){errorCountInRow=0;startedByUser=true;playRandomFromCurrent()},
     loadFilesForCategory(cat,fileList){const files=Array.from(fileList).filter(f=>/\.(mp3|ogg|wav|m4a|flac|aac|webm)$/i.test(f.name)||f.type.startsWith('audio/'));if(!files.length)return 0;customTracks[cat].forEach(t=>{if(t.isBlob)URL.revokeObjectURL(t.url)});customTracks[cat]=files.map(f=>({name:f.name,url:URL.createObjectURL(f),isBlob:true}));if(cat===settings.musicCategory){errorCountInRow=0;startedByUser=true;playRandomFromCurrent()}return files.length},
+    hold(v){held=v;if(v)audio.pause();else if(startedByUser&&settings.musicEnabled){if(!currentTrack)playRandomFromCurrent();else{applyVolume();const p=audio.play();if(p&&p.catch)p.catch(()=>{})}}},
     refreshUI:updateStatusUI
   };
 })();
