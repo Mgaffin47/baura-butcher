@@ -2,7 +2,7 @@ const SETTINGS_STORAGE_KEY='baura_butcher_settings_v1';
 
 const defaultSettings={
   theme:'noir',
-  menuLayout:'classic',heroArt:'vector',
+  menuLayout:'cover',heroArt:'vector',
   soundEnabled:true,volume:80,musicEnabled:true,musicVolume:60,musicCategory:'normais',
   bloodLevel:'normal',censuraOn:false,tutorialSpeed:'slow',screenShake:true,particles:'high',combatSpeed:'normal',tooltips:true
 };

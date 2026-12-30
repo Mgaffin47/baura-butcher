@@ -330,7 +330,7 @@ function applyTheme(t){
   if(typeof cosmicParticles!=='undefined')rebuildCosmicParticles();
 }
 function applyMenuLayout(l){
-  const valid=MENU_LAYOUT_IDS.includes(l)?l:'classic';
+  const valid=MENU_LAYOUT_IDS.includes(l)?l:'cover';
   settings.menuLayout=valid;
   MENU_LAYOUT_IDS.forEach(k=>document.body.classList.remove(`menu-layout-${k}`));
   document.body.classList.add(`menu-layout-${valid}`);
@@ -357,7 +357,7 @@ function setCfg(k,v){
   syncSettingsUI();
 }
 function syncSettingsUI(){
-  MENU_LAYOUT_IDS.forEach(l=>{const el=document.getElementById(`cfg-layout-${l}`);if(el)el.classList.toggle('active-purple',(settings.menuLayout||'classic')===l)});
+  MENU_LAYOUT_IDS.forEach(l=>{const el=document.getElementById(`cfg-layout-${l}`);if(el)el.classList.toggle('active-purple',(settings.menuLayout||'cover')===l)});
   THEME_IDS.forEach(t=>{const el=document.getElementById(`cfg-theme-${t}`);if(el)el.classList.toggle('active-purple',(settings.theme||'noir')===t)});
   ['image','vector'].forEach(v=>{const el=document.getElementById(`cfg-hero-${v}`);if(el)el.classList.toggle('active-purple',(settings.heroArt||'vector')===v)});
   document.getElementById('cfg-music-on').classList.toggle('active-purple',settings.musicEnabled);
@@ -613,7 +613,7 @@ function renderCompendiumBody(){
     body.innerHTML=`<div class="meta-stats-row"><div style="display:flex;gap:10px;flex-wrap:wrap;"><div class="meta-pill">${vi('star',15)} Fragmentos de Memória: <span style="color:#fde047;">${metaState.metaPoints}</span></div><div class="meta-pill">${vi('skull',15)} Invasões: ${metaState.runsPlayed}</div><div class="meta-pill">${vi('crown',15)} Vitórias: ${metaState.wins}</div></div><button class="btn-top active-censura" onclick="openResetMetaModal()">${vi('trash',14)} Resetar Dados (Memórias &amp; Cartas)</button></div><h3 style="margin:0 0 10px;color:#e9d5ff;">Arquivo de Memórias Dela (Lia)</h3><div class="memory-grid">${memHtml}</div><h3 style="margin:12px 0 10px;color:#fde68a;">Desbloqueios de Arsenal (${unlockedCount}/${nonMemUnlocks.length})</h3><div class="summary-grid" style="margin:0;">${unHtml}</div>`;
   }else{
     const activeCheats=getActiveCheatsList();
-    body.innerHTML=`<div class="changelog-entry"><h4>v3.0 — Reformulação Visual, Menu Estrutural, Tensão 100% &amp; Drag Corrigido</h4><ul><li><strong>Protagonista &amp; Tema Capa Original:</strong> expressão feroz com olheiras profundas; no tema Rubro usa <em>imagens/BAURA.png</em>; título em vermelho e roxo.</li><li><strong>Tensão 100% Caótica:</strong> mensagem gigante animada, tremor contínuo e partículas roxas emanando do protagonista.</li><li><strong>3 Novos Temas Estruturais de Menu:</strong> Capa Vol. 1, Dossiê Setor 9 e Altar NEXUS nas Configurações.</li><li><strong>Planos de Fundo por Capítulo:</strong> cenários exclusivos para Capítulo 1, 2 e 3 + 26 inimigos redesenhados.</li><li><strong>Deckbuilder Clean &amp; Drag Preciso:</strong> montagem minimalista e intuitiva; removida a seta e corrigido alinhamento 1:1 da carta no cursor.</li></ul></div><div class="log-adm-footer"><span style="font-size:.74rem;color:#64748b;">Versão v3.0 • Overhaul Gráfico Completo ${activeCheats.length?`• Cheats ativos: ${activeCheats.join(', ')}`:''}</span><button class="btn-only-adm" onclick="openCheatModal()">ONLY ADM</button></div>`;
+    body.innerHTML=`<div class="changelog-entry"><h4>v3.1.2 — Capa Vol. 1 padrão, Tutorial de Efeitos &amp; Ecrã Inteiro</h4><ul><li><strong>Capa Vol. 1 como padrão:</strong> novo início usa automaticamente a estrutura Capa Vol. 1; as outras estruturas continuam disponíveis nas Configurações.</li><li><strong>Tutorial animado de Efeitos:</strong> nova entrada na Central de Treinamento para aprender buffs, debuffs, sangramento, fraqueza, vulnerabilidade, contaminação, força e bloqueio.</li><li><strong>Atalho de ecrã inteiro:</strong> ícone pequeno e discreto no canto superior direito do menu, com alternância para entrar e sair do modo ecrã inteiro.</li></ul></div><div class="changelog-entry"><h4>v3.0 — Reformulação Visual, Menu Estrutural, Tensão 100% &amp; Drag Corrigido</h4><ul><li><strong>Protagonista &amp; Tema Capa Original:</strong> expressão feroz com olheiras profundas; no tema Rubro usa <em>imagens/BAURA.png</em>; título em vermelho e roxo.</li><li><strong>Tensão 100% Caótica:</strong> mensagem gigante animada, tremor contínuo e partículas roxas emanando do protagonista.</li><li><strong>Estrutura padrão:</strong> Capa Vol. 1 passa a ser o layout inicial do menu, mantendo as restantes opções nas Configurações.</li><li><strong>3 Novos Temas Estruturais de Menu:</strong> Capa Vol. 1, Dossiê Setor 9 e Altar NEXUS nas Configurações.</li><li><strong>Planos de Fundo por Capítulo:</strong> cenários exclusivos para Capítulo 1, 2 e 3 + 26 inimigos redesenhados.</li><li><strong>Deckbuilder Clean &amp; Drag Preciso:</strong> montagem minimalista e intuitiva; removida a seta e corrigido alinhamento 1:1 da carta no cursor.</li></ul></div><div class="log-adm-footer"><span style="font-size:.74rem;color:#64748b;">Versão v3.1.2 • Atualização de Interface e Tutoriais ${activeCheats.length?`• Cheats ativos: ${activeCheats.join(', ')}`:''}</span><button class="btn-only-adm" onclick="openCheatModal()">ONLY ADM</button></div>`;
   }
 }
 
@@ -2543,6 +2543,20 @@ function cleanupTutorialOverlay(){
   if(tutorialState.stepResolver){tutorialState.stepResolver();tutorialState.stepResolver=null}
   ['tutorial-vm-banner','tutorial-arrows-svg','tutorial-callout','vm-cursor'].forEach(id=>document.getElementById(id).classList.remove('active'));clearTutVisuals();
 }
+function toggleGameFullscreen(){
+  const root=document.documentElement;
+  const active=!!(document.fullscreenElement||document.webkitFullscreenElement);
+  const exit=document.exitFullscreen||document.webkitExitFullscreen;
+  const req=root.requestFullscreen||root.webkitRequestFullscreen;
+  try{if(active){if(exit)exit.call(document)}else if(req){const r=req.call(root);if(r&&r.catch)r.catch(()=>{})}}catch(e){}
+  setTimeout(syncFullscreenButton,120);
+}
+function syncFullscreenButton(){
+  const b=document.getElementById('menu-fullscreen-btn');if(!b)return;
+  const active=!!(document.fullscreenElement||document.webkitFullscreenElement);
+  b.classList.toggle('is-fullscreen',active);b.title=active?'Sair do ecrã inteiro':'Ecrã inteiro';b.setAttribute('aria-label',b.title);
+}
+document.addEventListener('fullscreenchange',syncFullscreenButton);document.addEventListener('webkitfullscreenchange',syncFullscreenButton);
 function toggleTutorialPause(){AudioFX.click();tutorialState.paused=!tutorialState.paused;document.getElementById('btn-tut-pause').textContent=tutorialState.paused?'Continuar':'Pausar'}
 function advanceTutorialStep(){AudioFX.click();tutorialState.paused=false;document.getElementById('btn-tut-pause').textContent='Pausar';if(tutorialState.stepResolver){const r=tutorialState.stepResolver;tutorialState.stepResolver=null;r()}}
 
@@ -3100,7 +3114,7 @@ function moveTooltip(e){let x=e.clientX+14,y=e.clientY+14;if(x+280>window.innerW
 function hideTooltip(){tooltipEl.style.display='none'}
 document.addEventListener('mousemove',e=>{if(tooltipEl.style.display==='block')moveTooltip(e)});
 
-applyMenuLayout(settings.menuLayout||'classic');
+applyMenuLayout(settings.menuLayout||'cover');
 applyTheme(settings.theme||'noir');
 applyCheatVisuals();
 injectStaticVectorIcons();
