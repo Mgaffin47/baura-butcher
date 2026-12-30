@@ -1,0 +1,137 @@
+/* BAURA BUTCHER — abertura cinematográfica Vol. 1 */
+#opening-cinematic{position:fixed;inset:0;z-index:10000;background:#020307;color:#f4f1f3;display:flex;align-items:center;justify-content:center;overflow:hidden;opacity:1;visibility:visible;transition:opacity 2.2s ease,visibility 2.2s ease;font-family:'Segoe UI',system-ui,sans-serif}
+#opening-cinematic.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+#opening-cinematic .intro-start{position:absolute;z-index:20;left:50%;top:50%;transform:translate(-50%,-50%);padding:15px 44px;background:rgba(8,9,13,.42);border:1px solid rgba(235,235,245,.5);color:#f4f1f3;font-size:.88rem;font-weight:800;letter-spacing:5px;cursor:pointer;transition:opacity .8s ease,background .25s,border-color .25s;backdrop-filter:blur(5px)}
+#opening-cinematic .intro-start:hover{background:rgba(120,20,34,.5);border-color:#e35b68;box-shadow:0 0 28px #8d172c55}
+#opening-cinematic.started .intro-start{opacity:0;pointer-events:none}
+.intro-scene{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity 2.8s ease;overflow:hidden;background:#05070b}
+.intro-scene.active{opacity:1;visibility:visible}
+.intro-scene:before{content:"";position:absolute;inset:0;z-index:8;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.65),transparent 40%,rgba(0,0,0,.2)),linear-gradient(0deg,#020307 0%,transparent 42%,rgba(0,0,0,.2) 100%),radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,.72) 100%)}
+.intro-grain{position:absolute;inset:-50%;z-index:9;pointer-events:none;opacity:.11;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");animation:intro-grain .22s steps(2) infinite}
+.intro-caption{position:absolute;z-index:12;left:8vw;bottom:13vh;max-width:min(760px,82vw);opacity:0;transform:translateY(18px);transition:opacity 1.4s ease,transform 1.4s ease;text-shadow:0 3px 22px #000}
+.intro-caption.show{opacity:1;transform:translateY(0)}
+.intro-caption .eyebrow{display:block;color:#d65a68;font-size:clamp(.65rem,1vw,.82rem);font-weight:900;letter-spacing:5px;margin-bottom:13px}
+.intro-caption .line{font-size:clamp(1.05rem,2.1vw,1.8rem);line-height:1.45;font-weight:500;letter-spacing:.3px;color:#e8e5e8}
+.intro-caption .line + .line{margin-top:7px;color:#aeb0b9}
+/* Cidade industrial */
+.intro-city{background:radial-gradient(ellipse at 68% 47%,#56232a 0%,#1b1821 25%,#090d15 62%,#020307 100%)}
+.intro-city .city-moon{position:absolute;width:24vw;height:24vw;max-width:300px;max-height:300px;min-width:150px;min-height:150px;right:18%;top:12%;border-radius:50%;background:radial-gradient(circle at 38% 35%,#b5a7a1 0%,#64565b 32%,#29232b 68%,transparent 71%);opacity:.28;filter:blur(1px);box-shadow:0 0 90px #a33a4b33}
+.city-skyline{position:absolute;inset:auto -3% 0;height:65%;display:flex;align-items:end;gap:1.1%;transform:scale(1.08);animation:city-drift 24s ease-in-out infinite alternate}
+.city-tower{position:relative;flex:1;height:var(--h);background:linear-gradient(90deg,#090d15,#20232c 48%,#080b12);border-top:2px solid #6d333b;box-shadow:inset 7px 0 18px #0009}
+.city-tower:before{content:"";position:absolute;inset:12px 8px;background:repeating-linear-gradient(0deg,transparent 0 19px,#b64c4c55 20px 22px),repeating-linear-gradient(90deg,transparent 0 18px,#d1a3a322 19px 21px);opacity:.5}
+.city-tower:after{content:"";position:absolute;top:-18px;left:48%;height:18px;border-left:2px solid #9a454d;box-shadow:0 0 14px #b33a4b}
+.intro-city .city-beam{position:absolute;bottom:0;left:63%;width:18vw;height:65%;background:linear-gradient(0deg,#a52e3b33,transparent);transform:skew(-16deg);filter:blur(12px);animation:beam-pulse 5s ease-in-out infinite}
+/* Corredor / instalação */
+.intro-facility{background:radial-gradient(ellipse at 50% 48%,#34313a 0%,#171a22 32%,#070a10 76%,#020307 100%)}
+.facility-perspective{position:absolute;inset:0;perspective:900px;overflow:hidden}
+.facility-tunnel{position:absolute;left:50%;top:48%;width:min(78vw,1100px);height:120vh;transform:translate(-50%,-50%) rotateX(7deg);border-left:2px solid #51535b;border-right:2px solid #51535b;background:repeating-linear-gradient(90deg,transparent 0 18%,#252a33 18.2% 18.7%,transparent 19% 81%,#252a33 81.2% 81.7%,transparent 82%),linear-gradient(180deg,#141923 0%,#30313a 48%,#07090e 100%);clip-path:polygon(24% 0,76% 0,100% 100%,0 100%);box-shadow:0 0 90px #000}
+.facility-tunnel:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 13%,#85818a22 13.2% 13.5%,transparent 13.8% 100%);transform:perspective(300px) rotateX(20deg);transform-origin:top}
+.facility-light{position:absolute;top:15%;left:50%;width:32vw;height:3px;transform:translateX(-50%);background:#d7c8b7;box-shadow:0 0 12px 5px #d4b8a555,0 100px 100px 25px #9b353733;animation:light-flicker 7s infinite}
+.facility-door{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:22vw;height:43vh;min-width:190px;background:linear-gradient(90deg,#080a10,#272b34 48%,#090b11);border:3px solid #5b5c62;box-shadow:0 0 45px #000,inset 0 0 25px #000}
+.facility-door:before{content:"SECTOR 09";position:absolute;top:12%;left:0;right:0;text-align:center;color:#d65b67;font-size:clamp(9px,1vw,14px);letter-spacing:5px;text-shadow:0 0 12px #b22a3e}
+.facility-door:after{content:"";position:absolute;right:8%;top:50%;height:20%;border-left:3px solid #b53c4b;box-shadow:0 0 12px #e02b45}
+/* Alerta */
+.intro-breach{background:radial-gradient(ellipse at 50% 48%,#4a1b27 0%,#1b1019 30%,#07070c 78%,#020307 100%)}
+.alert-screen{position:absolute;left:50%;top:43%;transform:translate(-50%,-50%) rotate(-2deg);width:min(54vw,650px);height:min(33vw,370px);min-height:210px;border:1px solid #9a4351;background:linear-gradient(145deg,#14131b,#08090e);box-shadow:0 0 70px #c1244030,inset 0 0 35px #8d1e3022;padding:clamp(15px,3vw,34px);animation:screen-jitter 8s infinite}
+.alert-screen .alert-top{font-size:clamp(9px,1vw,13px);letter-spacing:4px;color:#e26a75;border-bottom:1px solid #74303b;padding-bottom:12px}
+.alert-screen .alert-main{position:absolute;inset:28% 10%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;text-align:center}
+.alert-triangle{font-size:clamp(42px,8vw,90px);color:#d83c50;text-shadow:0 0 35px #e11d48;animation:alert-pulse 1.8s infinite}
+.alert-word{font-size:clamp(16px,2.4vw,30px);font-weight:900;letter-spacing:clamp(3px,.8vw,9px);color:#f1dfe2}
+.alert-code{position:absolute;right:18px;bottom:12px;font:11px monospace;color:#8f727a;letter-spacing:2px}
+/* Silhueta */
+.intro-unknown{background:radial-gradient(ellipse at 52% 56%,#3b1a24 0%,#17111a 28%,#080910 70%,#020307 100%)}
+.unknown-hall{position:absolute;inset:0;background:linear-gradient(90deg,#05070c 0 13%,transparent 13% 17%,#0a0c13 17% 19%,transparent 19% 81%,#0a0c13 81% 83%,transparent 83% 87%,#05070c 87%),linear-gradient(0deg,#020307 0 12%,transparent 12% 85%,#06080e 85%);}
+.unknown-light{position:absolute;left:50%;top:8%;height:70%;width:30vw;transform:translateX(-50%);background:linear-gradient(180deg,#a52c3b44,transparent);clip-path:polygon(43% 0,57% 0,100% 100%,0 100%);filter:blur(10px)}
+.unknown-figure{position:absolute;left:50%;bottom:8%;width:clamp(90px,13vw,180px);height:clamp(220px,43vh,430px);transform:translateX(-50%);background:linear-gradient(90deg,#030408,#121017 50%,#030408);clip-path:polygon(38% 0,62% 0,72% 8%,67% 17%,81% 27%,92% 61%,100% 100%,0 100%,8% 61%,19% 27%,33% 17%,28% 8%);filter:drop-shadow(0 0 22px #b42b3b66);animation:unknown-breathe 6s ease-in-out infinite}
+.unknown-figure:before{content:"";position:absolute;left:43%;top:11%;width:14%;height:2px;background:#d84a58;box-shadow:0 0 12px 4px #e11d48;opacity:.7}
+/* Título */
+.intro-title-scene{background:radial-gradient(ellipse at center,#24121a 0%,#09090f 48%,#020307 100%)}
+.intro-title-mark{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);text-align:center;width:90%;opacity:0;transition:opacity 2.5s ease}
+.intro-title-mark.show{opacity:1}
+.intro-title-mark h1{font-size:clamp(2.5rem,8vw,7.5rem);line-height:.9;letter-spacing:clamp(3px,1vw,12px);font-weight:1000;margin:0;color:#e7e4e8;text-shadow:0 0 35px #9e253b88,4px 5px #09090d}
+.intro-title-mark h1 span{color:#c63c50}
+.intro-title-mark .vol{margin-top:25px;font-size:clamp(.7rem,1.2vw,1rem);letter-spacing:8px;color:#d6a5ad;font-weight:800}
+.intro-title-mark .tag{margin-top:34px;color:#9c969f;font-size:clamp(.75rem,1.25vw,1rem);letter-spacing:2px;font-style:italic}
+.intro-progress{position:absolute;z-index:15;left:0;bottom:0;height:2px;width:0;background:#b93449;box-shadow:0 0 12px #e11d48;transition:width 1s linear}
+@keyframes intro-grain{0%{transform:translate(0,0)}25%{transform:translate(2%,-1%)}50%{transform:translate(-1%,2%)}75%{transform:translate(1%,1%)}100%{transform:translate(-2%,-1%)}}
+@keyframes city-drift{from{transform:scale(1.08) translateX(1%)}to{transform:scale(1.16) translateX(-2%)}}
+@keyframes beam-pulse{0%,100%{opacity:.35}50%{opacity:.8}}
+@keyframes light-flicker{0%,87%,90%,94%,100%{opacity:.9}88%,92%{opacity:.18}}
+@keyframes screen-jitter{0%,93%,95%,100%{transform:translate(-50%,-50%) rotate(-2deg)}94%{transform:translate(-50.5%,-49.5%) rotate(-2.5deg)}}
+@keyframes alert-pulse{0%,100%{opacity:.65;transform:scale(.96)}50%{opacity:1;transform:scale(1.04)}}
+@keyframes unknown-breathe{0%,100%{transform:translateX(-50%) scaleY(1)}50%{transform:translateX(-50%) scaleY(1.025)}}
+@media(max-width:600px){.intro-caption{left:7vw;bottom:12vh}.intro-caption .eyebrow{letter-spacing:3px}.city-skyline{height:48%}.alert-screen{width:82vw;height:55vw}.unknown-figure{bottom:13%}}
+@media(prefers-reduced-motion:reduce){#opening-cinematic *,#opening-cinematic *:before,#opening-cinematic *:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* ===== Visual novo das cenas ===== */
+.intro-scene .art{position:absolute;inset:0;width:100%;height:100%;transform-origin:50% 55%}
+.intro-scene.active .art{animation:cam 10s ease-out both}
+.intro-facility.active .art{animation:walk 9s ease-in both}
+@keyframes cam{from{transform:scale(1.02)}to{transform:scale(1.14)}}
+@keyframes walk{from{transform:scale(1)}to{transform:scale(1.45)}}
+.intro-city.active .far{animation:pan 10s linear both;--d:-14px}.intro-city.active .mid{animation:pan 10s linear both;--d:-34px}.intro-city.active .near{animation:pan 10s linear both;--d:-70px}
+@keyframes pan{to{transform:translateX(var(--d))}}
+.intro-scene .blink{animation:blink 1.3s steps(2,end) infinite}@keyframes blink{50%{opacity:.25}}
+.intro-facility .lamp{animation:light-flicker 5s infinite}
+.intro-breach .siren{animation:siren 2.4s ease-in-out infinite alternate;transform-origin:800px 0}@keyframes siren{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+.intro-breach.active .console{animation:shake .5s 1.2s 3}@keyframes shake{25%{transform:translate(-7px,3px)}75%{transform:translate(6px,-2px)}}
+.intro-unknown.active .figure{animation:approach 9s ease-in both;transform-origin:800px 880px}
+@keyframes approach{from{transform:scale(.62);opacity:.3}to{transform:scale(1.04);opacity:1}}
+.intro-title-scene .slash{stroke-dasharray:2000;stroke-dashoffset:2000;filter:drop-shadow(0 0 14px #ff4a66)}
+.intro-title-scene.active .slash{animation:cut .55s .2s ease-out forwards,fade 1.2s .9s forwards}
+@keyframes cut{to{stroke-dashoffset:0}}@keyframes fade{to{opacity:0}}
+.intro-hero{position:absolute;right:6vw;bottom:0;height:92%;max-width:60vw;object-fit:contain;object-position:bottom;opacity:0;filter:drop-shadow(0 0 40px #8d2bbd99)}
+.intro-title-scene.active .intro-hero{animation:hero-in 2.2s .5s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes hero-in{from{opacity:0;transform:translateX(8vw) scale(1.08)}to{opacity:1;transform:none}}
+.intro-title-scene .intro-title-mark{left:7vw;transform:translateY(-50%);width:auto;text-align:left;z-index:12}
+.intro-title-mark h1{font-size:clamp(2.4rem,7vw,6.5rem)}
+.intro-title-mark h1 span{display:block}
+.intro-fx{position:absolute;inset:0;width:100%;height:100%;z-index:10;pointer-events:none}
+#opening-cinematic .bar{position:absolute;left:0;right:0;height:0;background:#000;z-index:11;transition:height 1.4s ease}
+#opening-cinematic.started .bar{height:7vh}.bar.top{top:0}.bar.bottom{bottom:0}
+@media(orientation:portrait){.intro-hero{right:-6vw;height:62%;max-width:100vw}.intro-title-scene .intro-title-mark{left:0;right:0;top:20%;text-align:center}}
+@media(max-height:500px){.intro-caption{bottom:9vh}.intro-caption .line{font-size:.95rem}}
+
+/* Botão Pular e cena do Capítulo 1 */
+#opening-cinematic .intro-skip{position:absolute;right:16px;bottom:calc(7vh + 12px);z-index:30;padding:7px 16px;border-radius:20px;border:1px solid #ffffff55;background:#000a;color:#fff;font-weight:800;font-size:.75rem;cursor:pointer}
+#opening-cinematic .row{opacity:0}
+#opening-cinematic .intro-scene.active .row{animation:row-in .6s forwards;animation-delay:inherit}
+#opening-cinematic .intro-scene.active g.row,#opening-cinematic .intro-scene.active text.row{animation-name:row-in}
+@keyframes row-in{to{opacity:1}}
+.c1-taken.active .left{animation:from-left 5s ease-in both}.c1-taken.active .right{animation:from-right 5s ease-in both}
+@keyframes from-left{from{transform:translateX(-520px)}to{transform:translateX(60px)}}@keyframes from-right{from{transform:translateX(520px)}to{transform:translateX(-60px)}}
+.c1-blade .aura{stroke-dasharray:420 160;animation:flow 3s linear infinite;filter:drop-shadow(0 0 14px #b45cff)}@keyframes flow{to{stroke-dashoffset:-1160}}
+.c1-blade.active .shine{animation:shine 1.6s 2.4s ease-out both}@keyframes shine{from{transform:translateX(-200px);opacity:0}40%{opacity:.8}to{transform:translateX(420px);opacity:0}}
+.cut-cap1 .intro-title-mark h1{font-size:clamp(1.8rem,5vw,4.6rem)}
+
+/* Cena do Finn */
+.f-confession.active .shadow{animation:loom 9s ease-in both}@keyframes loom{from{transform:translate(260px,-120px)}to{transform:none}}
+.f-convoy .truck{opacity:0}.f-convoy.active .truck{animation:drive 5s .3s ease-in-out both}
+@keyframes drive{0%{opacity:1;transform:translate(60px,0)}45%{opacity:1;transform:translate(620px,0)}70%{opacity:1;transform:translate(720px,330px)}100%{opacity:1;transform:translate(1000px,330px)}}
+.f-list .strike{stroke-dasharray:300;stroke-dashoffset:300}.f-list.active .strike{animation-name:cut;animation-duration:.35s;animation-fill-mode:forwards}
+.cut-finn .intro-title-mark h1{font-size:clamp(2rem,6vw,5.5rem)}
+
+/* Cenas dos capítulos 2 e 3 e dos elites */
+.cin-foe{position:absolute;left:50%;bottom:12%;width:min(78vh,78vw);height:min(78vh,78vw);translate:-50% 0;z-index:7;filter:drop-shadow(0 0 30px #000) drop-shadow(0 0 18px #ff4a6655)}
+.cin-foe svg{width:100%;height:100%}.cin-foe .cin-cutscene-character{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 0 24px #000) drop-shadow(0 0 18px #a855f655)}.cin-foe rect[width="120"][height="120"]{display:none}
+.intro-scene.active .cin-foe.rise{animation:rise 4s cubic-bezier(.2,.7,.2,1) both}@keyframes rise{from{transform:translateY(40%) scale(.75);filter:brightness(0)}to{transform:none;filter:brightness(1) drop-shadow(0 0 26px #ff4a66aa)}}
+.intro-scene.active .cin-foe.fall{animation:fall 3s 1.5s ease-in forwards}@keyframes fall{to{transform:translate(8%,22%) rotate(16deg);opacity:.45}}
+.intro-scene.active .cin-foe.close{animation:close 7s ease-out both;bottom:4%}@keyframes close{from{transform:scale(1.1)}to{transform:scale(1.45)}}
+.cin-foe.duel{left:68%}
+.cin-mirror{position:absolute;left:8%;bottom:14%;height:62%;max-width:40vw;object-fit:contain;z-index:7;filter:drop-shadow(0 0 22px #9d4edd)}
+.intro-scene.active .cin-mirror{animation:slide-r 1.2s ease-out both}.intro-scene.active .cin-foe.duel{animation:slide-l 1.2s ease-out both}
+@keyframes slide-r{from{transform:translateX(-40vw);opacity:0}}@keyframes slide-l{from{transform:translateX(40vw);opacity:0}}
+.cin-walk{position:absolute;left:50%;bottom:8%;height:56%;translate:-50% 0;z-index:7;filter:drop-shadow(0 0 30px #6ee7e099)}
+.intro-scene.active .cin-walk{animation:walk-in 7s ease-in-out both}@keyframes walk-in{from{transform:scale(1.15);opacity:0}20%{opacity:1}to{transform:scale(.6)}}
+.cin-foe.card{left:auto;right:1vw;translate:none;bottom:3%;width:min(94vh,88vw);height:min(94vh,88vw);z-index:2}
+.intro-scene.active .cin-foe.card{animation:hero-in 1.4s ease-out both}
+.x-scene .ring{animation:blink 2.2s infinite}.x-scene .bubble{animation:bubble 3.6s linear infinite}@keyframes bubble{to{transform:translateY(-330px);opacity:0}}
+.x-scene .core{transform-origin:800px 380px;animation:spin 14s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.x-scene .heart{transform-origin:800px 380px;animation:beat 1.4s ease-in-out infinite}@keyframes beat{50%{transform:scale(1.18);opacity:.7}}
+.x-scene .wave{transform-box:fill-box;transform-origin:center;animation:wave .9s ease-in-out infinite}@keyframes wave{50%{transform:scaleY(.25)}}
+[class*="cut-"] .intro-title-mark h1{font-size:clamp(1.8rem,5vw,4.6rem)}
+.cut-tll .intro-caption,.cut-guardiao .intro-caption,.cut-mimic .intro-caption{bottom:9vh}
+@media(orientation:portrait){.cin-foe.card{right:50%;translate:50% 0;bottom:2%;width:min(92vw,86vh);height:min(92vw,86vh)}.cin-foe.duel{left:74%;width:46vw;height:46vw}.cin-mirror{left:0;max-width:52vw}}
+
+/* Retratos PNG dos Elites: usados apenas no plano final das cutscenes. */
+.cin-foe.card .cin-elite-portrait{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 0 22px #000) drop-shadow(0 0 16px #8b5cf655);}
