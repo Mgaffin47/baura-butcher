@@ -15,11 +15,12 @@ function loadMeta(){
         noDamageWins:p.noDamageWins||0,secretWins:p.secretWins||0,
         chapter3Wins:p.chapter3Wins||0,allCardsUnlocked:!!p.allCardsUnlocked,
         achievements:Array.isArray(p.achievements)?p.achievements:[],
-        maxChapterReached:p.maxChapterReached||1
+        maxChapterReached:p.maxChapterReached||1,
+        evolutionUnlocked:p.evolutionUnlocked||{sangue:[],aura:[],raiva:[]},evolutionSpent:Number(p.evolutionSpent||0),preferredSpecialization:p.preferredSpecialization||'sangue'
       };
     }
   }catch(e){}
-  return{metaPoints:0,runsPlayed:0,wins:0,unlockedIds:[],chapterWins:{1:0,2:0,3:0},presetWins:{sangue:0,aura:0,raiva:0,equilibrado:0},flawlessBosses:0,noForceWins:0,noDamageWins:0,secretWins:0,chapter3Wins:0,allCardsUnlocked:false,achievements:[],maxChapterReached:1};
+  return{metaPoints:0,runsPlayed:0,wins:0,unlockedIds:[],chapterWins:{1:0,2:0,3:0},presetWins:{sangue:0,aura:0,raiva:0,equilibrado:0},flawlessBosses:0,noForceWins:0,noDamageWins:0,secretWins:0,chapter3Wins:0,allCardsUnlocked:false,achievements:[],maxChapterReached:1,evolutionUnlocked:{sangue:[],aura:[],raiva:[]},evolutionSpent:0,preferredSpecialization:'sangue'};
 }
 function saveMeta(m){try{localStorage.setItem(META_STORAGE_KEY,JSON.stringify(m))}catch(e){}}
 let metaState=loadMeta();
@@ -116,7 +117,7 @@ function openResetMetaModal(){
 function confirmResetMeta(){
   AudioFX.heavyHit();
   try{localStorage.removeItem(META_STORAGE_KEY)}catch(e){}
-  metaState={metaPoints:0,runsPlayed:0,wins:0,unlockedIds:[],chapterWins:{1:0,2:0,3:0},presetWins:{sangue:0,aura:0,raiva:0,equilibrado:0},flawlessBosses:0,noForceWins:0,noDamageWins:0,secretWins:0,chapter3Wins:0,allCardsUnlocked:false,achievements:[],maxChapterReached:1};
+  metaState={metaPoints:0,runsPlayed:0,wins:0,unlockedIds:[],chapterWins:{1:0,2:0,3:0},presetWins:{sangue:0,aura:0,raiva:0,equilibrado:0},flawlessBosses:0,noForceWins:0,noDamageWins:0,secretWins:0,chapter3Wins:0,allCardsUnlocked:false,achievements:[],maxChapterReached:1,evolutionUnlocked:{sangue:[],aura:[],raiva:[]},evolutionSpent:0,preferredSpecialization:'sangue'};
   saveMeta(metaState);
   closeModal();
   if(document.getElementById('screen-compendium').classList.contains('active'))renderCompendiumBody();
@@ -137,6 +138,7 @@ function getActiveCheatsList(){
   const list=[];
   if(cheatState.admin)list.push('ADMIN');
   if(cheatState.memorias)list.push('MEMORIAS');
+  if(cheatState.fragmentos)list.push('FRAGMENTADO');
   if(cheatState.randomMode)list.push('RANDOM MODE');
   if(cheatState.allCards)list.push('CARDS');
   if(cheatState.godMode)list.push('GOD MOD');
@@ -206,6 +208,11 @@ function applyCheatCode(raw){
   }else if(code==='MEMORIAS'){
     cheatState.memorias=true;
     msg='MEMORIAS ATIVADO! Todas as memórias de Lia e todas as cutscenes foram desbloqueadas no Compêndio. O progresso original foi preservado.';
+    AudioFX.supremeSpawn();
+  }else if(code==='FRAGMENTADO'){
+    cheatState.fragmentos=(cheatState.fragmentos||0)+3000;
+    metaState.metaPoints=Number(metaState.metaPoints||0)+3000;saveMeta(metaState);
+    msg='FRAGMENTADO ATIVADO! +3000 Fragmentos de Memória.';
     AudioFX.supremeSpawn();
   }else if(code==='RANDOM MODE'){
     cheatState.randomMode=true;
@@ -282,6 +289,7 @@ function applyCheatCode(raw){
     msg='SANGRIA ATIVADO (Bônus)! +3 Sangramento em todo ataque, cap 30 e inimigos iniciam sangrando!';
     AudioFX.bleed();
   }else if(code==='RESET'){
+    if(cheatState.fragmentos){metaState.metaPoints=Math.max(0,Number(metaState.metaPoints||0)-cheatState.fragmentos);saveMeta(metaState)}
     cheatState=defaultCheatState();
     if(state.runInitialized){
       state.maxHp=60;state.hp=Math.min(state.hp,60);
@@ -619,11 +627,11 @@ function renderCompendiumBody(){
     body.innerHTML=`<div class="meta-stats-row"><div style="display:flex;gap:10px;flex-wrap:wrap;"><div class="meta-pill">${vi('star',15)} Fragmentos de Memória: <span style="color:#fde047;">${metaState.metaPoints}</span></div><div class="meta-pill">${vi('skull',15)} Invasões: ${metaState.runsPlayed}</div><div class="meta-pill">${vi('crown',15)} Vitórias: ${metaState.wins}</div></div><button class="btn-top active-censura" onclick="openResetMetaModal()">${vi('trash',14)} Resetar Dados (Memórias &amp; Cartas)</button></div><h3 style="margin:12px 0 10px;color:#fde68a;">Desbloqueios de Arsenal (${unlockedCount}/${nonMemUnlocks.length})</h3><div class="summary-grid" style="margin:0;">${unHtml}</div>`;
   }else{
     const activeCheats=getActiveCheatsList();
-    body.innerHTML=`<div class="changelog-entry"><h4>v3.1.3 — Abertura Cinematográfica • Volume 1</h4><ul><li><strong>Nova cutscene de abertura:</strong> ao iniciar o jogo, surge um ecrã preto com apenas o botão INICIAR; depois começa uma sequência cinematográfica antes do menu principal.</li><li><strong>Narrativa sem narrador:</strong> contexto apresentado através de cenários animados, frases curtas no ecrã, alertas visuais e ambiente misterioso, sem revelar detalhes importantes da história.</li><li><strong>Transição para o menu:</strong> o título BAURA BUTCHER — VOLUME 1 aparece no final e desaparece num fade suave para revelar o menu.</li></ul></div><div class="changelog-entry"><h4>v3.1.2 — Capa Vol. 1 padrão, Tutorial de Efeitos &amp; Ecrã Inteiro</h4><ul><li><strong>Capa Vol. 1 como padrão:</strong> novo início usa automaticamente a estrutura Capa Vol. 1; as outras estruturas continuam disponíveis nas Configurações.</li><li><strong>Tutorial animado de Efeitos:</strong> nova entrada na Central de Treinamento para aprender buffs, debuffs, sangramento, fraqueza, vulnerabilidade, contaminação, força e bloqueio.</li><li><strong>Atalho de ecrã inteiro:</strong> ícone pequeno e discreto no canto superior direito do menu, com alternância para entrar e sair do modo ecrã inteiro.</li></ul></div><div class="changelog-entry"><h4>v3.0 — Reformulação Visual, Menu Estrutural, Tensão 100% &amp; Drag Corrigido</h4><ul><li><strong>Protagonista &amp; Tema Capa Original:</strong> expressão feroz com olheiras profundas; no tema Rubro usa <em>imagens/BAURA.png</em>; título em vermelho e roxo.</li><li><strong>Tensão 100% Caótica:</strong> mensagem gigante animada, tremor contínuo e partículas roxas emanando do protagonista.</li><li><strong>Estrutura padrão:</strong> Capa Vol. 1 passa a ser o layout inicial do menu, mantendo as restantes opções nas Configurações.</li><li><strong>3 Novos Temas Estruturais de Menu:</strong> Capa Vol. 1, Dossiê Setor 9 e Altar NEXUS nas Configurações.</li><li><strong>Planos de Fundo por Capítulo:</strong> cenários exclusivos para Capítulo 1, 2 e 3 + 26 inimigos redesenhados.</li><li><strong>Deckbuilder Clean &amp; Drag Preciso:</strong> montagem minimalista e intuitiva; removida a seta e corrigido alinhamento 1:1 da carta no cursor.</li></ul></div><div class="log-adm-footer"><span style="font-size:.74rem;color:#64748b;">Versão v3.1.4 • Abertura Cinematográfica</span><button class="btn-only-adm" onclick="openCheatModal()">ONLY ADM</button></div>`;
+    body.innerHTML=`<div class="changelog-entry"><h4>v3.2.0 — Evolução do Butcher • Fase 1</h4><ul><li><strong>Árvore de evolução permanente:</strong> três especializações exclusivas por invasão — Sangue, Aura e Raiva — com cinco habilidades desbloqueáveis em cada árvore.</li><li><strong>Progressão híbrida:</strong> desbloqueios permanentes são preservados entre invasões; melhorias temporárias são escolhidas após cada dois combates vencidos.</li><li><strong>Especialização única:</strong> o jogador seleciona uma árvore para a próxima invasão e não pode misturar árvores durante a mesma partida.</li><li><strong>Consequências da derrota:</strong> melhorias e especialização temporárias são reiniciadas; habilidades permanentes e Fragmentos de Memória são preservados.</li><li><strong>Compatibilidade de gravações:</strong> saves antigos recebem valores padrão para o novo sistema. Os Fragmentos de Memória continuam a contar para os desbloqueios anteriores; a evolução utiliza saldo reservado separado.</li></ul></div><div class="changelog-entry"><h4>v3.1.3 — Abertura Cinematográfica • Volume 1</h4><ul><li><strong>Nova cutscene de abertura:</strong> ao iniciar o jogo, surge um ecrã preto com apenas o botão INICIAR; depois começa uma sequência cinematográfica antes do menu principal.</li><li><strong>Narrativa sem narrador:</strong> contexto apresentado através de cenários animados, frases curtas no ecrã, alertas visuais e ambiente misterioso, sem revelar detalhes importantes da história.</li><li><strong>Transição para o menu:</strong> o título BAURA BUTCHER — VOLUME 1 aparece no final e desaparece num fade suave para revelar o menu.</li></ul></div><div class="changelog-entry"><h4>v3.1.2 — Capa Vol. 1 padrão, Tutorial de Efeitos &amp; Ecrã Inteiro</h4><ul><li><strong>Capa Vol. 1 como padrão:</strong> novo início usa automaticamente a estrutura Capa Vol. 1; as outras estruturas continuam disponíveis nas Configurações.</li><li><strong>Tutorial animado de Efeitos:</strong> nova entrada na Central de Treinamento para aprender buffs, debuffs, sangramento, fraqueza, vulnerabilidade, contaminação, força e bloqueio.</li><li><strong>Atalho de ecrã inteiro:</strong> ícone pequeno e discreto no canto superior direito do menu, com alternância para entrar e sair do modo ecrã inteiro.</li></ul></div><div class="changelog-entry"><h4>v3.0 — Reformulação Visual, Menu Estrutural, Tensão 100% &amp; Drag Corrigido</h4><ul><li><strong>Protagonista &amp; Tema Capa Original:</strong> expressão feroz com olheiras profundas; no tema Rubro usa <em>imagens/BAURA.png</em>; título em vermelho e roxo.</li><li><strong>Tensão 100% Caótica:</strong> mensagem gigante animada, tremor contínuo e partículas roxas emanando do protagonista.</li><li><strong>Estrutura padrão:</strong> Capa Vol. 1 passa a ser o layout inicial do menu, mantendo as restantes opções nas Configurações.</li><li><strong>3 Novos Temas Estruturais de Menu:</strong> Capa Vol. 1, Dossiê Setor 9 e Altar NEXUS nas Configurações.</li><li><strong>Planos de Fundo por Capítulo:</strong> cenários exclusivos para Capítulo 1, 2 e 3 + 26 inimigos redesenhados.</li><li><strong>Deckbuilder Clean &amp; Drag Preciso:</strong> montagem minimalista e intuitiva; removida a seta e corrigido alinhamento 1:1 da carta no cursor.</li></ul></div><div class="log-adm-footer"><span style="font-size:.74rem;color:#64748b;">Versão v3.2.0 • Evolução do Butcher</span><button class="btn-only-adm" onclick="openCheatModal()">ONLY ADM</button></div>`;
   }
 }
 
-let state={currentChapter:1,selectedPreset:'custom',hp:60,maxHp:60,deck:[],inventory:[],relics:[],starterDeckBuilt:false,starterRelicPicked:true,baseAlert:false,finnWeakened:false,credits:0,censuraOn:false,currentStep:0,lastCompletedNodeId:null,completedNodes:[],crossedListIds:[],runEncounters:{},runMapCols:[],runObjectivesUsed:0,runInitialized:false,metaAwarded:false,stats:{cardsPlayed:0,totalDamage:0,enemiesKilled:0,elitesKilled:0,secretsKilled:0,chainExecutions:0,limitBreaks:0,forcedAuraCount:0,bossDamageTaken:0,playerDamageTaken:0},combat:null};
+let state={currentChapter:1,selectedPreset:'custom',hp:60,maxHp:60,deck:[],inventory:[],relics:[],starterDeckBuilt:false,starterRelicPicked:true,baseAlert:false,finnWeakened:false,credits:0,censuraOn:false,currentStep:0,lastCompletedNodeId:null,completedNodes:[],crossedListIds:[],runEncounters:{},runMapCols:[],runObjectivesUsed:0,runInitialized:false,metaAwarded:false,evolutionRun:null,stats:{cardsPlayed:0,totalDamage:0,enemiesKilled:0,elitesKilled:0,secretsKilled:0,chainExecutions:0,limitBreaks:0,forcedAuraCount:0,bossDamageTaken:0,playerDamageTaken:0},combat:null};
 let uidCounter=1;
 function makeCardInstance(id,upgraded=false){return{uid:uidCounter++,id,upgraded}}
 function buildStarterDeck(){return[makeCardInstance('corte_cutelo'),makeCardInstance('corte_cutelo'),makeCardInstance('investida_brutal'),makeCardInstance('investida_brutal'),makeCardInstance('atadura_apertada'),makeCardInstance('despertar_aura'),makeCardInstance('olhar_assassino')]}
@@ -660,7 +668,7 @@ function showScreen(id){
   clearDragArtifacts();
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');
   const topbar=document.getElementById('topbar'),hudGroup=document.getElementById('ingame-hud-group');
-  if(id==='screen-menu'){
+  if(id==='screen-menu'||id==='screen-evolution'){
     topbar.classList.add('hidden');hudGroup.classList.remove('visible');
     renderArenaBackground(0);
   }else{
@@ -957,6 +965,7 @@ function selectChapter(ch){
 function resetRunInChapter(){AudioFX.click();initChapter1Run(state.currentChapter||1);openDeckBuilder()}
 function initChapter1Run(chapter=1){
   state.currentChapter=Math.max(1,Math.min(3,Number(chapter)||1));
+  evolutionResetRun();
   const startMaxHp=cheatState.imortal?100:60;
   state.hp=startMaxHp;state.maxHp=startMaxHp;state.selectedPreset='custom';state.deck=buildStarterDeck();state.inventory=[];state.relics=[];
   state.starterDeckBuilt=false;state.starterRelicPicked=true;
@@ -1557,8 +1566,9 @@ function startCombatNode(nodeId){
 
   document.getElementById('combat-arena').classList.remove('tutorial-mode');
   const res=getDeckResonance(state.deck);
-  const startTension=(hasRelic('relogio_quebrado')?30:0)+(res.key==='raiva'?15:0);
-  let startBarrier=(hasRelic('nucleo_nebular')?6:0)+(res.key==='aura'?3:0)+(cheatState.imortal?10:0);
+  const evoTree=state.evolutionRun?.specialization||'sangue';
+  const startTension=(hasRelic('relogio_quebrado')?30:0)+(res.key==='raiva'?15:0)+(evoTree==='raiva'&&evolutionPermanent('raiva','raiva_instinto')?5:0)+(evolutionRunBonus('run_rage_heat')?12:0)+(evolutionRunBonus('run_mix_rage')?6:0);
+  let startBarrier=(hasRelic('nucleo_nebular')?6:0)+(res.key==='aura'?3:0)+(cheatState.imortal?10:0)+(evoTree==='aura'&&evolutionPermanent('aura','aura_nucleo')?2:0)+(evoTree==='aura'&&evolutionPermanent('aura','aura_barreira')?3:0)+(evolutionRunBonus('run_aura_shell')?5:0)+(evolutionRunBonus('run_mix_aura')?3:0);
   if(combatMod&&combatMod.id==='heavy_mist')startBarrier=Math.floor(startBarrier*0.75);
   const startBlock=((res.key==='hibrido'&&!hasRelic('corpo_etero'))?4:0)+(cheatState.imortal&&!hasRelic('corpo_etero')?15:0);
   const baseMaxEn=getBaseMaxEnergy();
@@ -1576,6 +1586,8 @@ function startCombatNode(nodeId){
     nebulousRisk:false,firstAuraUsed:false,limitBreakActive:false,selectedCardUid:null,busy:false,finnTriggered:false,
     resonance:res
   };
+  if(evoTree==='sangue'&&evolutionPermanent('sangue','sangue_carnificina'))state.combat.strength+=1;
+  if(evoTree==='raiva'&&evolutionPermanent('raiva','raiva_limite'))state.combat.energy=Math.min(state.combat.maxEnergy+1,state.combat.energy+1);
   showScreen('screen-combat');
   const turn1Draw=getTurnDrawAmount()+(hasRelic('coracao_do_vazio')?1:0)+(res.key==='hibrido'?1:0);
   drawCards(turn1Draw,false);
@@ -1604,6 +1616,7 @@ function drawCards(count,fromEffect=true){
 function getCardEffectiveCost(cardInst){
   const cb=state.combat,tpl=CARD_DB[cardInst.id];let cost=tpl.cost;
   if((tpl.type==='aura'||tpl.type==='supreme')&&hasRelic('fragmento_estelar')&&!cb.firstAuraUsed)cost=Math.max(0,cost-1);
+  if(tpl.type==='aura'&&!cb.firstAuraUsed&&state.evolutionRun?.specialization==='aura'&&(evolutionPermanent('aura','aura_reserva')||evolutionRunBonus('run_aura_flow')))cost=Math.max(0,cost-1);
   if(tpl.type==='aura'&&cb.auraCostDiscountThisTurn>0)cost=Math.max(0,cost-cb.auraCostDiscountThisTurn);
   if(tpl.discountOnDebuff&&(cb.weak>0||cb.hand.some(c=>c.id==='pulso_quebrado')))cost=Math.max(0,cost-1);
   if(isDamageCard(cardInst.id))cost=Math.max(1,cost);
@@ -1661,7 +1674,11 @@ function rollTurnEndSpecialCards(){
 
 function addTension(amt){
   const cb=state.combat;if(!cb||amt<=0)return;
-  cb.tension=Math.min(100,cb.tension+amt);
+  const before=cb.tension;cb.tension=Math.min(100,cb.tension+amt);
+  if(before<50&&cb.tension>=50&&!state.evolutionRun?.thresholdTriggered){
+    const tree=state.evolutionRun?.specialization;
+    if(tree==='raiva'&&(evolutionPermanent('raiva','raiva_adrenalina')||evolutionRunBonus('run_rage_power'))){cb.strength+=evolutionRunBonus('run_rage_power')?2:1;state.evolutionRun.thresholdTriggered=true;spawnOnomatopoeia('ADRENALINA! +FOR',window.innerWidth/2,120,'#f59e0b');}
+  }
   updateTension100Visuals();
 }
 
@@ -1733,6 +1750,14 @@ function calcPlayerAttackDamage(baseDmg,cardType,targetEnemy,ignoreMod=false){
   const cb=state.combat;let dmg=baseDmg+cb.strength+(cb.tempStrThisTurn||0);
   if(hasRelic('adrenalina_letal')&&cb.tension>=50)dmg+=4;
   if(hasRelic('furia_cega'))dmg+=3;
+  const evoTree=state.evolutionRun?.specialization;
+  if(evoTree==='sangue'&&targetEnemy&&targetEnemy.bleed>0&&evolutionPermanent('sangue','sangue_instinto'))dmg+=1;
+  if(evoTree==='misto'&&targetEnemy&&targetEnemy.bleed>0)dmg+=(evolutionPermanent('misto','misto_sangue')?1:0)+(evolutionRunBonus('run_mix_blood')?1:0);
+  if(evoTree==='sangue'&&targetEnemy&&targetEnemy.bleed>0&&evolutionRunBonus('run_blood_edge'))dmg+=2;
+  if(evoTree==='sangue'&&targetEnemy&&targetEnemy.hp<=targetEnemy.maxHp*.30&&evolutionPermanent('sangue','sangue_execucao'))dmg+=2;
+  if(evoTree==='raiva'&&state.combat.tension>=50&&evolutionPermanent('raiva','raiva_fervor'))dmg+=1;
+  if(evoTree==='raiva'&&state.combat.tension>=75&&evolutionPermanent('raiva','raiva_absoluta'))dmg+=2;
+  if(evoTree==='raiva'&&state.combat.tension>=75&&evolutionRunBonus('run_rage_overload'))dmg+=2;
   if(cardType==='physical'&&hasRelic('cutelo_cego'))dmg-=1;
   if(cardType==='physical'&&hasRelic('lamina_sanguessuga')&&targetEnemy&&targetEnemy.bleed>0)dmg+=2;
   if(cardType==='physical')dmg-=cb.hand.filter(c=>c.id==='pulso_quebrado').length*2;
@@ -1743,6 +1768,7 @@ function calcPlayerAttackDamage(baseDmg,cardType,targetEnemy,ignoreMod=false){
 }
 function applyBleedToEnemy(enemy,amount){
   if(!enemy||enemy.hp<=0||amount<=0)return;
+  if(state.evolutionRun?.specialization==='sangue'){if(evolutionPermanent('sangue','sangue_hemorragia'))amount+=1;if(evolutionRunBonus('run_blood_vein'))amount+=1;}
   const maxBleed=cheatState.sangria?30:15;
   const capped=Math.max(0,Math.min(maxBleed,enemy.bleed+amount)-enemy.bleed);
   enemy.bleed=Math.min(maxBleed,enemy.bleed+amount);
@@ -1759,7 +1785,7 @@ function gainPlayerBarrier(amt,reflectVal=3){
   if(cb.combatMod&&cb.combatMod.id==='heavy_mist')finalAmt=Math.max(1,Math.floor(finalAmt*.85));
   cb.barrier+=finalAmt;
   if(hasRelic('corpo_etero'))cb.barrier=Math.min(30,cb.barrier);
-  cb.reflectPower=Math.max(cb.reflectPower,reflectVal);
+  cb.reflectPower=Math.max(cb.reflectPower,reflectVal+((state.evolutionRun?.specialization==='aura'&&evolutionPermanent('aura','aura_reflexo'))?1:0)+(evolutionRunBonus('run_aura_mirror')?2:0));
 }
 function activateBossPhase2(en){
   if(!en||en.phase2)return;
@@ -1816,6 +1842,7 @@ function dealDamageToEnemy(enemy,rawDmg,ignoreShield=false,isDirectAttack=true,c
   if(enemy.hp<=0){
     if(!tutorialState.active){
       state.stats.enemiesKilled++;
+      if(state.evolutionRun?.specialization==='sangue'&&!state.evolutionRun.firstKillHealed&&(evolutionPermanent('sangue','sangue_colheita')||evolutionRunBonus('run_blood_harvest'))){state.evolutionRun.firstKillHealed=true;state.hp=Math.min(state.maxHp,state.hp+(evolutionRunBonus('run_blood_harvest')?5:3));}
       if(enemy.isSecret)state.stats.secretsKilled=(state.stats.secretsKilled||0)+1;
       if(state.combat&&state.combat.firstEnemyKilledTurn===null)state.combat.firstEnemyKilledTurn=state.combat.turnNumber;
     }
@@ -2070,7 +2097,7 @@ async function endPlayerTurn(fromTutorial=false){
   if(cb.contamination>0){
     await sleep(160*spd);if(fromTutorial&&!tutorialState.active)return;
     let cDmg=3;
-    if(cb.barrier>0){const ab=Math.min(cb.barrier,cDmg);cb.barrier-=ab;cDmg-=ab}
+    if(cb.barrier>0){const ab=Math.min(cb.barrier,cDmg);cb.barrier-=ab;cDmg-=ab;if(ab>0&&state.evolutionRun?.specialization==='aura'&&!state.evolutionRun.firstBarrierTriggered&&evolutionPermanent('aura','aura_singularidade')){cb.strength+=1;state.evolutionRun.firstBarrierTriggered=true;spawnOnomatopoeia('SINGULARIDADE +1 FOR',window.innerWidth/2,145,'#a78bfa')}}
     if(cb.block>0&&cDmg>0){const ab=Math.min(cb.block,cDmg);cb.block-=ab;cDmg-=ab}
     if(cDmg>0){state.hp=Math.max(0,state.hp-cDmg);state.stats.playerDamageTaken=(state.stats.playerDamageTaken||0)+cDmg;flashBloodVignette()}
     cb.contamination--;
@@ -2584,6 +2611,12 @@ function setTutorialCalloutCenter(step,tot,title,html){
   const box=document.getElementById('tutorial-callout');document.getElementById('tut-step-tag').textContent=`SIMULAÇÃO VM • PASSO ${step}/${tot}`;
   document.getElementById('tut-title').textContent=title;document.getElementById('tut-text').innerHTML=html;
   box.classList.add('active');
+  const fixo=deckTutorialState.active;box.classList.toggle('dock',fixo);document.body.classList.toggle('tut-deck',fixo);
+  if(fixo){
+    const r=document.documentElement.style,banner=document.getElementById('deck-vm-banner');
+    r.setProperty('--tut-topo',banner.offsetHeight+16+'px');r.setProperty('--tut-base',box.offsetHeight+24+'px');
+    box.style.left=box.style.top='';return;
+  }
   const player=document.getElementById('player-zone'),pz=player?player.getBoundingClientRect():null,ez=document.querySelector('.enemy-card')?.getBoundingClientRect();
   let x=pz?(pz.right+16):Math.max(16,window.innerWidth/2-172),y=pz?pz.top+4:Math.max(112,window.innerHeight*.22);
   if(pz&&ez&&ez.left-pz.right>355)x=pz.right+(ez.left-pz.right-340)/2;else if(!pz)y=Math.max(112,window.innerHeight*.22);
@@ -2668,8 +2701,9 @@ async function runTutorialScript(sid,patrolUid,shooterUid){
   clearTutVisuals();setTutorialCalloutCenter(9,T,'Sua sobrevivência é o primeiro recurso','Seus <strong>PV</strong> persistem entre os combates. Bloqueio protege durante a batalha, mas não substitui vida: evite receber dano desnecessário e aproveite curas e recompensas quando aparecerem.');
   await sleep(60);pointArrowFromCallout(document.getElementById('player-zone'),'#ff384c');await tutWait(5200,sid);if(!ok())return;
 
+  await tutorialVoltar(sid,T,ok);if(!ok())return;
   clearTutVisuals();setTutorialCalloutCenter(10,T,'Leia a mão e planeje o turno','No início do turno você compra cartas e recupera sua Energia. A mão é limitada: cartas usadas seguem seus efeitos e podem ir para descarte ou exaustão. Confira custo, alvo e texto antes de gastar seus pontos.');
-  await sleep(60);pointArrowFromCallout(document.getElementById('hand-container')||document.querySelector('.hand-area')||document.querySelector('.player-hand'),'#fbbf24');await tutWait(5200,sid);if(!ok())return;
+  await sleep(60);pointArrowFromCallout(document.getElementById('hand-zone')||document.querySelector('.hand-area')||document.querySelector('.player-hand'),'#fbbf24');await tutWait(5200,sid);if(!ok())return;
 
   clearTutVisuals();setTutorialCalloutCenter(11,T,'A invasão acontece em etapas','Fora do combate, avance pelo <strong>mapa</strong> escolhendo os nós disponíveis. Cada encontro pode trazer combate, evento, recompensa ou outro desafio. Observe o caminho antes de escolher o próximo passo.');
   await sleep(60);pointArrowFromCallout(document.getElementById('combat-objective-bar')||document.getElementById('top-list'),'#c77dff');await tutWait(5200,sid);if(!ok())return;
@@ -2768,7 +2802,10 @@ function lockRewardMainSection(msg){
 }
 function tryFinishReward(){
   if(rewardState.mainPicked&&(!rewardState.hasRelic||rewardState.relicPicked)){
-    setTimeout(()=>{renderStagesMap();showScreen('screen-stages')},260);
+    setTimeout(()=>{
+      const continueRun=()=>{renderStagesMap();showScreen('screen-stages')};
+      if(!evolutionOfferRunChoice(continueRun))continueRun();
+    },260);
   }
 }
 function chooseRewardUpgrade(){
@@ -2816,6 +2853,7 @@ function onCombatVictory(){
   }
 
   state.combat=null;hideBossBanner();updateTension100Visuals();
+  evolutionAfterCombatVictory();
   const stepDone=node?node.step:0;
   let credGain=(node&&node.optionalElite)?55:(isElite?42:(isMiniElite?34:18+stepDone*2))+(node&&node.bonusCredits?node.bonusCredits:0);
   if(isSecret){credGain+=85;state.hp=Math.min(state.maxHp,state.hp+15)}
@@ -2880,7 +2918,7 @@ function onCombatVictory(){
   });
   showScreen('screen-reward');
 }
-function skipReward(){AudioFX.click();renderStagesMap();showScreen('screen-stages')}
+function skipReward(){AudioFX.click();const done=()=>{renderStagesMap();showScreen('screen-stages')};if(!evolutionOfferRunChoice(done))done()}
 
 function openListModal(){
   AudioFX.click();
@@ -3049,6 +3087,7 @@ function triggerGameOver(vic,sub){
     if((state.stats.forcedAuraCount||0)===0)metaState.noForceWins=(metaState.noForceWins||0)+1;
   }
 
+  if(!vic){evolutionResetRun();}
   let metaRes={gained:0,newlyUnlocked:[]};
   if(!state.metaAwarded){state.metaAwarded=true;metaRes=awardMetaProgress(vic)}
 
@@ -3076,7 +3115,7 @@ function triggerGameOver(vic,sub){
     box.innerHTML=`<div style="width:120px;height:120px;margin:0 auto 10px;border:2px solid #dc2626;overflow:hidden;position:relative;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);">${getEnemySVG(bossSvg)}<div class="mosaic-overlay ${state.censuraOn?'active':''}"><span class="mosaic-stamp">CENSURADO</span></div></div><div class="final-banner">${ch===1?'-1 PARA MINHA LISTA':`CAPÍTULO ${ch} CONCLUÍDO`}</div><p>${sub}</p>${finalLore?`<div class="lore-reveal-box"><strong>${vi('scroll',14)} ${loreHeading}</strong>${finalLore.clue}</div>`:''}${metaHtml}<div class="summary-grid"><div class="summary-item">${vi('heart',16)} <strong>HP:</strong> ${state.hp}/${state.maxHp}</div><div class="summary-item">${vi('cards',16)} <strong>Deck:</strong> ${state.deck.length} cartas</div><div class="summary-item">${vi('sword',16)} <strong>Dano Total:</strong> ${state.stats.totalDamage}</div><div class="summary-item">${vi('cleaver',16)} <strong>Execuções em Cadeia:</strong> ${state.stats.chainExecutions}</div><div class="summary-item">${vi('fire',16)} <strong>Limit Breaks:</strong> ${state.stats.limitBreaks}</div><div class="summary-item">${vi('scroll',16)} <strong>Registros:</strong> ${state.crossedListIds.length}/4</div></div><div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;position:relative;z-index:2;">${nextBtn}<button class="btn-menu-sec" onclick="openCompendium();switchCompTab('achievements');">CONQUISTAS</button><button class="btn-menu-sec" onclick="showScreen('screen-menu')">MENU PRINCIPAL</button></div>`;
   }else{
     AudioFX.defeat();
-    box.innerHTML=`<div class="scene-vector-box">${getSceneSVG(ch===3?'nexus':'victory')}</div><div class="final-banner" style="color:#94a3b8;">FIM DE JOGO</div><p>${sub}</p>${metaHtml}<div class="summary-grid"><div class="summary-item">${vi('sword',16)} <strong>Dano Total:</strong> ${state.stats.totalDamage}</div><div class="summary-item">${vi('skull',16)} <strong>Abates:</strong> ${state.stats.enemiesKilled}</div><div class="summary-item">${vi('cleaver',16)} <strong>Execuções:</strong> ${state.stats.chainExecutions}</div><div class="summary-item">${vi('scroll',16)} <strong>Paragens:</strong> ${state.completedNodes.length}/10</div></div><div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;position:relative;z-index:2;"><button class="btn-primary" onclick="initChapter1Run(state.currentChapter||1);openDeckBuilder();">RECOMEÇAR</button><button class="btn-menu-sec" onclick="openCompendium();switchCompTab('meta');">VER MEMÓRIAS</button><button class="btn-menu-sec" onclick="showScreen('screen-menu')">MENU PRINCIPAL</button></div>`;
+    box.innerHTML=`<div class="scene-vector-box">${getSceneSVG(ch===3?'nexus':'victory')}</div><div class="final-banner" style="color:#94a3b8;">FIM DE JOGO</div><p>${sub}</p><div class="meta-unlock-box" style="border-color:#ef444455;"><strong style="color:#fca5a5;">ADAPTAÇÕES TEMPORÁRIAS PERDIDAS</strong><p style="margin:6px 0 0;color:#cbd5e1;font-size:.8rem;">A evolução permanente foi preservada. A especialização e as melhorias desta invasão foram reiniciadas.</p></div>${metaHtml}<div class="summary-grid"><div class="summary-item">${vi('sword',16)} <strong>Dano Total:</strong> ${state.stats.totalDamage}</div><div class="summary-item">${vi('skull',16)} <strong>Abates:</strong> ${state.stats.enemiesKilled}</div><div class="summary-item">${vi('cleaver',16)} <strong>Execuções:</strong> ${state.stats.chainExecutions}</div><div class="summary-item">${vi('scroll',16)} <strong>Paragens:</strong> ${state.completedNodes.length}/10</div></div><div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;position:relative;z-index:2;"><button class="btn-primary" onclick="initChapter1Run(state.currentChapter||1);openDeckBuilder();">RECOMEÇAR</button><button class="btn-menu-sec" onclick="openCompendium();switchCompTab('meta');">VER MEMÓRIAS</button><button class="btn-menu-sec" onclick="showScreen('screen-menu')">MENU PRINCIPAL</button></div>`;
   }
   showScreen('screen-gameover');
 }
@@ -3131,14 +3170,14 @@ requestAnimationFrame(animLoop);
 let deckTutorialReturnScreen='screen-menu';
 let deckTutorialState={active:false,paused:false,session:0,resolver:null,snapshot:null,index:0};
 const deckBuilderTutorialSteps=[
- {title:'Conheça a bancada',text:'Esta é a bancada de montagem. À esquerda ficam seu baralho ativo e a mochila; à direita está o conjunto de cartas disponíveis. A Máquina Virtual vai demonstrar cada área.',target:'.db-main'},
- {title:'Comece por um estilo (opcional)',text:'Os presets montam uma base pronta. A VM seleciona Sangue como exemplo; depois você pode ajustar carta por carta. Presets são atalhos, não escolhas permanentes.',target:'.db-presets',action:()=>applyDeckPreset('sangue',true)},
- {title:'Respeite os limites do baralho',text:'O baralho precisa ter de 7 a 9 cartas, pelo menos 1 carta que cause dano e no máximo 13 pontos. Também há limite de 2 cartas de custo 0. Confira os indicadores antes de confirmar.',target:'.db-status-bar'},
- {title:'Baralho ou Mochila?',text:'A VM troca o destino para Mochila: cartas reservadas não entram no baralho ativo. A mochila comporta até 2 cartas e 3 pontos; volte para Baralho para montar seu conjunto principal.',target:'.db-target-switch',action:()=>setDeckBuilderTarget('inv'),after:()=>setDeckBuilderTarget('deck')},
- {title:'Filtre as famílias',text:'Use Todas, Sangue, Aura ou Raiva para encontrar cartas por estilo. A VM muda o filtro para Aura e depois retorna a Todas.',target:'.db-filter-bar',action:()=>setDbFilter('aura'),after:()=>setDbFilter('all')},
- {title:'Leia antes de adicionar',text:'Passe o cursor sobre uma carta para consultar custo, dano, defesa e efeitos. A VM escolhe uma carta válida e adiciona ao baralho para mostrar como funciona.',target:'#db-card-pool',action:()=>{setDeckBuilderTarget('deck');const id=dbState.poolIds.find(x=>canAddToBuilder(x,'deck').ok);if(id)addCardToBuilder(id)}},
- {title:'Revise sua montagem',text:'As cartas escolhidas aparecem nos espaços à esquerda. Clique numa carta equipada para removê-la. A caixa de ressonância informa sinergias entre famílias; use-a como orientação, não como obrigação.',target:'.db-left-col'},
- {title:'Confirme apenas quando estiver válido',text:'Quando os requisitos estiverem cumpridos, use CONFIRMAR E ENTRAR NO MAPA. A montagem será aplicada à invasão. A VM restaura agora o seu baralho anterior, sem guardar as alterações de demonstração.',target:'#btn-db-confirm'}
+ {title:'Conheça a bancada',text:'Seu baralho e a mochila ficam à esquerda. As cartas disponíveis, à direita.',target:'.db-main'},
+ {title:'Comece por um estilo (opcional)',text:'Os estilos montam um baralho pronto. Depois você pode trocar carta por carta.',target:'.db-presets',action:()=>applyDeckPreset('sangue',true)},
+ {title:'Respeite os limites do baralho',text:'Leve de 7 a 9 cartas, até 13 pontos, no máximo 2 de custo 0 e pelo menos 1 de dano.',target:'.db-status-bar'},
+ {title:'Baralho ou Mochila?',text:'A mochila guarda até 2 cartas (3 pontos) fora do baralho ativo.',target:'.db-target-switch',action:()=>setDeckBuilderTarget('inv'),after:()=>setDeckBuilderTarget('deck')},
+ {title:'Filtre as famílias',text:'Filtre por Sangue, Aura ou Raiva.',target:'.db-filter-bar',action:()=>setDbFilter('aura'),after:()=>setDbFilter('all')},
+ {title:'Leia antes de adicionar',text:'Toque numa carta para adicionar. Passe o mouse para ver os detalhes.',target:'#db-card-pool',action:()=>{setDeckBuilderTarget('deck');const id=dbState.poolIds.find(x=>canAddToBuilder(x,'deck').ok);if(id)addCardToBuilder(id)}},
+ {title:'Revise sua montagem',text:'Toque numa carta equipada para remover.',target:'.db-left-col'},
+ {title:'Confirme apenas quando estiver válido',text:'Tudo certo? Confirme para entrar no mapa. Este treino não altera seu baralho.',target:'#btn-db-confirm'}
 ];
 function startDeckBuilderTutorial(returnScreen=null){
  AudioFX.click();const wasActive=document.getElementById('screen-deckbuilder').classList.contains('active');
@@ -3157,7 +3196,7 @@ async function runDeckBuilderTutorial(sid){
  for(let i=0;i<deckBuilderTutorialSteps.length;i++){
   if(!ok())return;deckTutorialState.index=i;const st=deckBuilderTutorialSteps[i];clearTutVisuals();
   setTutorialCalloutCenter(i+1,deckBuilderTutorialSteps.length,st.title,st.text);
-  const target=document.querySelector(st.target);if(target){target.classList.add('db-tut-focus');pointArrowFromCallout(target,'#c77dff');await moveDeckVMCursor(target,sid)}
+  const target=document.querySelector(st.target);if(target){target.classList.add('db-tut-focus');target.scrollIntoView({block:'nearest'});await moveDeckVMCursor(target,sid)}
   if(!ok())return;if(st.action){st.action();renderDeckBuilder();await deckTutorialWait(900,sid)}
   await deckTutorialWait(3200,sid,true);if(!ok())return;
   if(st.after){st.after();renderDeckBuilder()}
@@ -3166,6 +3205,7 @@ async function runDeckBuilderTutorial(sid){
  closeDeckBuilderTutorial();
 }
 function closeDeckBuilderTutorial(){
+ document.body.classList.remove('tut-deck');document.getElementById('tutorial-callout')?.classList.remove('dock');
  const snap=deckTutorialState.snapshot;deckTutorialState.active=false;deckTutorialState.session++;deckTutorialState.paused=false;if(deckTutorialState.resolver){const r=deckTutorialState.resolver;deckTutorialState.resolver=null;r()}
  if(snap){dbState.deckIds=[...snap.deckIds];dbState.invIds=[...snap.invIds];dbState.target=snap.target;dbState.filter=snap.filter;state.selectedPreset=snap.preset;renderDeckBuilder()}
  document.getElementById('deck-vm-banner')?.classList.remove('active');document.getElementById('tutorial-arrows-svg')?.classList.remove('active');document.getElementById('vm-cursor')?.classList.remove('active');document.getElementById('tutorial-callout')?.classList.remove('active');clearTutVisuals();

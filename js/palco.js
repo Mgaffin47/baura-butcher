@@ -9,7 +9,7 @@ const render=renderCombat;
 renderCombat=function(){render.apply(this,arguments);if(!state.combat)return;
   if(settings.battleArt!=='vector'&&typeof HERO_SRC!=='undefined'){
     const p=document.getElementById('player-portrait'),ring=document.getElementById('barrier-ring');
-    p.innerHTML=`<img class="hero-stand" src="${HERO_SRC}" alt="Butcher">`;p.appendChild(ring)}
+    p.innerHTML=`<svg class="hero-stand" viewBox="13 192 587 688" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Butcher"><image href="${HERO_SRC}" width="620" height="880"/></svg>`;p.appendChild(ring)}
   fan()};
 addEventListener('resize',()=>state.combat&&fan());
 })();

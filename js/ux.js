@@ -34,3 +34,6 @@ easy.onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(!k)return;
   applyDeckPreset(k);easy.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===k))};
 const tut=startDeckBuilderTutorial;startDeckBuilderTutorial=function(){shell.classList.remove('simple');return tut.apply(this,arguments)};
 })();
+
+// A legenda nunca fica presa ao mudar de ecrã ou abrir janela
+(()=>{const s=showScreen;showScreen=function(){hideTooltip();return s.apply(this,arguments)};addEventListener('click',()=>hideTooltip(),true)})();
