@@ -1,0 +1,35 @@
+/* HUD de combate, barra superior, janelas e dicas */
+#screen-combat .bar-track{height:20px!important;border-radius:0!important;border:3px solid #000!important;transform:skewX(-14deg);box-shadow:4px 4px 0 #0009;background:#1a0b0e!important}
+#screen-combat .bar-fill{position:relative;transition:width .45s cubic-bezier(.2,.8,.2,1)}
+#screen-combat .bar-fill::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 17px,#000a 17px 20px)}
+#screen-combat .bar-fill.hp{background:linear-gradient(#ff5a68,#a50f1f)!important}
+#screen-combat .bar-fill.tension{background:linear-gradient(#ffb04a,#c2410c)!important}
+#screen-combat .bar-label{font-weight:800;font-size:15px;text-shadow:2px 2px 0 #000}
+#screen-combat .tension-bar-row:has(.bar-fill[style*="width: 100%"]) .bar-track{animation:ferve .5s infinite alternate}
+@keyframes ferve{to{box-shadow:0 0 22px 4px #ff6a00}}
+.pips{display:flex;gap:5px;justify-content:center;margin-top:4px}.pips i{width:13px;height:13px;rotate:45deg;background:#23202e;border:2px solid #000}.pips i.on{background:#c77dff;box-shadow:0 0 10px #c77dff}
+/* estados: ícone grande + número */
+#screen-combat .status-chip{border:2px solid #000!important;border-radius:0!important;box-shadow:3px 3px 0 #0009;padding:4px 7px!important;font-size:15px!important;font-weight:800;display:inline-flex;gap:5px;align-items:center}
+#screen-combat .status-chip svg{width:20px;height:20px}
+/* intenção do inimigo */
+#screen-combat .intent-pill{font-size:var(--intent,17px)!important;font-weight:900;background:#000e!important;border:0!important;border-bottom:4px solid var(--blood-glow)!important;border-radius:0!important;padding:6px 14px!important;clip-path:polygon(0 0,100% 0,100% 70%,58% 70%,50% 100%,42% 70%,0 70%);padding-bottom:18px!important;animation:boia 1.4s ease-in-out infinite alternate}
+#screen-combat .intent-pill svg{width:24px;height:24px}
+@keyframes boia{to{translate:0 -5px}}
+#screen-combat .enemy-name{font-weight:800;text-transform:uppercase;text-shadow:2px 2px 0 #000}
+/* pilhas como maços de cartas, fim de turno como selo */
+#screen-combat .btn-end-turn{background:var(--blood)!important;color:#fff;border:3px solid #fff!important;border-radius:0!important;box-shadow:6px 6px 0 #000;text-transform:uppercase;rotate:-3deg;font-size:1.15rem}
+#screen-combat .btn-end-turn:not(:disabled):hover{rotate:0deg;scale:1.08}#screen-combat .btn-end-turn:disabled{filter:grayscale(1);opacity:.55}
+.tecla{position:absolute;top:-4px;left:50%;translate:-50% 0;z-index:9;background:#000;color:#fff;font:800 12px system-ui;border:1px solid #888;padding:0 6px}
+@media(pointer:coarse){.tecla{display:none}}
+/* barra superior */
+#topbar{border-bottom:3px solid var(--blood)!important;border-radius:0!important}
+#topbar .stat-pill{border:0!important;border-radius:0!important;background:#000b!important;transform:skewX(-10deg);font-size:17px;font-weight:800;padding:5px 14px!important}
+#topbar .stat-pill>*{transform:skewX(10deg)}#topbar .stat-pill svg{width:20px;height:20px}
+#topbar .stat-pill.hp{border-bottom:3px solid #ff384c!important}
+/* dica e janela */
+#tooltip{border:0!important;border-left:6px solid var(--aura-bright)!important;border-radius:0!important;background:#07080bf5!important;box-shadow:8px 8px 0 #0009!important;max-width:280px}
+#modal-overlay{backdrop-filter:grayscale(1) blur(3px)}#modal-overlay>*{border-radius:0!important;border:3px solid #000!important;border-top:6px solid var(--blood)!important;box-shadow:14px 14px 0 #000b!important}
+#modal-title{text-transform:uppercase;font-weight:900}
+@media(prefers-reduced-motion:reduce){#screen-combat *{animation:none!important}}
+body[data-anim="none"] #screen-combat .intent-pill{animation:none}
+body.perigo #screen-combat{box-shadow:inset 0 0 120px 20px #a0001888}

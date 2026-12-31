@@ -1,0 +1,145 @@
+/* Mapa: medalhões ligados; detalhes só ao passar ou focar */
+#screen-stages .map-node{background:none!important;border:0!important;box-shadow:none!important;display:flex;flex-direction:column;align-items:center;min-width:110px;width:auto;height:auto;padding:4px;position:relative;text-align:center}
+#screen-stages .map-node::before,#screen-stages .map-node::after{display:none}
+#screen-stages .node-icon{width:74px;height:74px;display:grid;place-items:center;background:#2a2f3a;border:4px solid #596172;rotate:45deg;box-shadow:6px 6px 0 #000a;margin:10px}
+#screen-stages .node-icon>*{rotate:-45deg;width:38px;height:38px}
+#screen-stages .available .node-icon{background:var(--blood);border-color:#fff;animation:pulsa 1.3s infinite alternate}
+#screen-stages .completed .node-icon{background:#12151b;border-color:#6d000d}
+#screen-stages .completed .node-icon::after{content:"✕";position:absolute;rotate:-45deg;font-size:66px;color:var(--blood-glow);line-height:1}
+#screen-stages :is(.locked,.skipped){opacity:.45}
+#screen-stages .mini-elite .node-icon,#screen-stages .optional-elite .node-icon{border-color:#f59e0b}
+#screen-stages .secret-node .node-icon{border-color:#c084fc;border-style:dashed}
+#screen-stages .node-name{font-weight:700;font-size:13px}
+#screen-stages :is(.node-type,.node-enemies){display:none;font-size:11px;background:#000d;padding:2px 6px;max-width:170px}
+#screen-stages .map-node:is(:hover,:focus-within) :is(.node-type,.node-enemies){display:block}
+@keyframes pulsa{to{scale:1.12;box-shadow:0 0 28px var(--blood-glow)}}
+.medidor{display:inline-flex;gap:3px;align-items:center;margin-left:14px}.medidor i{width:9px;height:18px;background:#2b303b;skew:-12deg}.medidor i.on{background:var(--blood-glow)}
+/* Capítulos: cartazes */
+#screen-chapters .chapter-card{border-radius:0!important;border:3px solid #000!important;box-shadow:10px 10px 0 #000b;transition:translate .15s,rotate .15s}
+#screen-chapters .chapter-art-banner{min-height:34vh}
+#screen-chapters .chapter-card.unlocked:hover{translate:0 -10px;rotate:-1deg}
+#screen-chapters .chapter-card.locked{filter:grayscale(1) brightness(.6)}
+#screen-chapters .chapter-desc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#screen-chapters .chapter-card:hover .chapter-desc{-webkit-line-clamp:unset}
+/* Baralho: mesa de arsenal */
+#screen-deckbuilder :is(.db-hint,.db-pool-tip){display:none}
+#screen-deckbuilder .db-slots-grid{background:repeating-linear-gradient(45deg,#ffffff06 0 8px,transparent 8px 16px);border:2px dashed #3b4252;padding:8px}
+#screen-deckbuilder .preset-btn{border:0!important;border-bottom:5px solid var(--blood)!important;text-transform:uppercase;font-weight:800}
+#screen-deckbuilder .preset-btn.aura{border-color:#9d4edd!important}#screen-deckbuilder .preset-btn.raiva{border-color:#f59e0b!important}
+/* Configurações e compêndio: fichário */
+.settings-group{border-left:4px solid var(--blood);padding-left:14px}
+.segmented-btns{gap:0!important;background:#000;padding:3px}.seg-btn{border:0!important}.seg-btn:is(.active,.active-purple){background:var(--blood)!important;color:#fff!important;box-shadow:inset 0 -4px #0006}
+.comp-tabs{border-bottom:4px solid var(--blood);gap:3px!important}.comp-tab{border:0!important;clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 100%,0 100%);padding:10px 20px!important}.comp-tab.active{background:var(--blood)!important;color:#fff!important}
+/* Recompensa e fim */
+#reward-cards{gap:22px;padding:18px 0}#reward-cards>*{rotate:-3deg}#reward-cards>:nth-child(2){rotate:0deg;translate:0 -8px}#reward-cards>:nth-child(3){rotate:3deg}
+#reward-alt-row button{flex:1;padding:14px;border:2px solid #596172!important}
+.summary-grid{display:flex!important;justify-content:center;flex-wrap:wrap;gap:14px}.summary-item{min-width:110px;background:#000a;border-bottom:4px solid var(--blood);padding:10px;text-align:center}.summary-item :is(strong,b,div:last-child){font-size:30px}
+.carimbo{display:block;margin:0 auto 12px;width:max-content;font:900 44px "Segoe UI",system-ui,sans-serif;text-transform:uppercase;border:6px double;padding:2px 22px;color:var(--blood-glow);rotate:-7deg;animation:bate .35s ease-in}
+.carimbo.win{color:#fbbf24}@keyframes bate{from{scale:3;opacity:0}}
+/* Tutoriais de inimigos e efeitos: palco em destaque, texto sob pedido */
+.et-stage{min-height:42vh;border:4px solid #000!important;box-shadow:8px 8px 0 #0009}
+.et-stat-strip>*{font-size:18px;border-bottom:4px solid var(--blood)}
+.et-turn-btn,.et-phase-btn{border-radius:0!important;border-bottom:4px solid #596172!important}
+.et-turn-btn.active,.et-phase-btn.active{background:var(--blood)!important;color:#fff!important}
+.et-notes:not(.aberto){max-height:2.8em;overflow:hidden;cursor:pointer;opacity:.75}.et-notes:not(.aberto)::before{content:"▸ Ver notas  "}
+@media(max-width:700px){#screen-stages .node-icon{width:56px;height:56px}#screen-stages .map-node{min-width:80px}}
+@media(prefers-reduced-motion:reduce){.carimbo,#screen-stages .node-icon{animation:none!important}}
+#screen-chapters .chapter-num{font-size:17px;font-weight:800;color:var(--blood-glow)}
+#screen-chapters .chapter-title{font-size:22px;line-height:1.1}
+#screen-chapters .chapter-art-banner{min-height:42vh}
+.segmented-btns{width:fit-content;max-width:100%;flex-wrap:wrap}
+/* menu em coluna, como tela de título */
+body #screen-menu .menu-btn-stack{position:fixed!important;left:3vw!important;right:auto!important;top:auto!important;bottom:5vh!important;transform:none!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;width:min(380px,80vw)!important;max-width:none!important;background:none!important;border:0!important;box-shadow:none!important;gap:4px!important;z-index:20}
+body #screen-menu .menu-btn-stack::before,body #screen-menu .menu-btn-stack::after{display:none!important}
+/* baralho: cartas de verdade no lugar da lista */
+body #screen-deckbuilder .db-slots-grid{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;justify-content:center;gap:4px!important;max-height:none!important}
+body #screen-deckbuilder .db-slots-grid>.mini{all:unset;cursor:pointer;width:105px;height:137px}
+.mini>.card{zoom:.7;pointer-events:none}.mini:hover{translate:0 -6px;filter:brightness(1.25)}
+/* combate */
+#energy-orb .pips{position:absolute;top:100%;left:0;right:0}
+body #screen-deckbuilder :is(.db-slots-grid,.db-left-col){height:auto!important;max-height:none!important;overflow:visible!important;flex-shrink:0}
+body #screen-deckbuilder .deckbuilder-shell{overflow:auto!important;max-height:88vh}
+
+/* ===== Correções visuais ===== */
+/* Acabamento: mesmas cores e layout, menos brilho e menos enfeite */
+
+
+button{box-shadow:none!important;}
+
+#screen-menu .menu-btn-stack button{font-size:1.15rem}
+.vi svg{filter:none!important}
+.menu-hero-png{filter:drop-shadow(0 12px 18px #000a)!important;object-fit:contain}
+/* partículas e faísca do fundo */
+#vector-arena-bg circle,.ambient-particle,.bg-particle{display:none}
+/* ilustração do menu à vista */
+#menu-butcher-hero,#menu-butcher-hero .menu-hero-png{opacity:1!important;mix-blend-mode:normal!important}
+#menu-butcher-hero{z-index:1}
+@media (orientation:landscape){body #screen-menu .menu-hero-panel{opacity:1;right:2vw;width:46vw}}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:#5b2a6e}
+*{scrollbar-color:#5b2a6e transparent}
+/* PAINÉIS: sem moldura dentro de moldura */
+.hub-container.vec-panel,.compendium-shell.vec-panel,.deckbuilder-shell.vec-panel,.settings-panel.vec-panel{border:0!important;border-top:4px solid #e11d35!important;clip-path:polygon(0 0,100% 0,100% calc(100% - 28px),calc(100% - 28px) 100%,0 100%);background:#0b0910ee!important;box-shadow:none!important}
+.db-left-col,.db-right-col,.db-slots-grid{background:none!important;border:0!important}
+.comp-tab,.db-filter-bar button{background:none!important;border:0!important;border-bottom:3px solid transparent!important;clip-path:none!important}
+.comp-tab.active,.db-filter-bar button.active{border-bottom-color:#e11d35!important;color:#fff}
+.comp-tab .vi,.db-resonance-box .vi{display:none}
+
+.card.type-aura .card-vector-frame{animation:auraDrop 2s infinite}@keyframes auraDrop{0%,100%{filter:drop-shadow(0 0 7px #a855f7aa)}50%{filter:drop-shadow(0 0 16px #d8a8ff)}}
+.card .card-art svg{width:100%;height:100%}
+/* menu: sem mancha nem risco sobre o título */
+.menu-logo-main::after,.menu-logo-main::before,.logo-arte::after,.logo-arte::before{display:none!important}
+/* desbloqueios com o mesmo tamanho das outras abas */
+#screen-compendium strong{font-size:.85rem!important}
+/* recompensa e fim de jogo: nada em cima de nada */
+#screen-reward .card::before,#screen-reward .card::after,.build-badge{position:static!important}
+#screen-reward.active,#screen-gameover.active,#screen-boss-end.active,#screen-event.active{overflow-y:auto;justify-content:flex-start}
+#screen-reward.active>*,#screen-gameover.active>*,#screen-boss-end.active>*{margin-block:auto;flex-shrink:0}
+.carimbo{position:static!important;display:block;width:max-content;margin:0 auto 8px}
+.secret-node :is(.node-type,.node-enemies){display:none!important}
+#screen-combat .vm-banner,#tutorial-vm-banner{position:relative;z-index:30}
+/* celular */
+@media (max-height:500px) and (orientation:landscape){
+ #screen-menu .menu-logo-main{font-size:2.3rem!important}
+ #screen-menu .menu-left-col{overflow-y:auto;justify-content:flex-start;max-height:100%}
+ #screen-menu .menu-logo-kicker,#screen-menu .menu-tagline,#screen-menu .menu-slash-bar{display:none}
+ #screen-menu .menu-btn-stack{display:flex!important;flex-direction:column!important;gap:4px;width:230px!important}
+ #screen-menu .blade-btn{min-height:0!important;padding:5px 10px!important;width:100%!important;font-size:.8rem!important}
+ #screen-deckbuilder .deckbuilder-shell{overflow-y:auto}
+ #screen-deckbuilder .deckbuilder-shell.simple .db-main{flex:none!important;overflow:visible}
+ #screen-deckbuilder .deckbuilder-shell.simple .db-left-col{overflow:visible;height:auto}
+ #screen-stages .map-node{width:74px!important;min-width:74px!important;height:58px!important;min-height:0!important;padding:0!important}
+ #screen-stages .node-icon{width:34px!important;height:34px!important;flex:none}
+ #screen-stages .node-name{font-size:.55rem}
+}
+/* baralho simples: cartas em grelha, sem se taparem */
+#screen-deckbuilder .simple .db-slots-grid{display:flex!important;flex-wrap:wrap;gap:8px;justify-content:center;height:auto!important;max-height:none!important;overflow:visible!important}
+#screen-deckbuilder .simple .db-slots-grid>.mini{flex:0 0 auto;margin:0!important;transform:none!important}
+#screen-deckbuilder .simple .db-left-col{overflow-y:auto}
+@media (min-height:501px) and (min-width:701px){#screen-combat .energy-orb,#screen-combat .btn-end-turn{bottom:104px!important}#screen-combat .btn-force{bottom:122px}#screen-combat #guide{bottom:158px}#screen-combat #exhaust-warning{bottom:186px}}
+#screen-deckbuilder .simple .db-slots-grid{flex:none!important;min-height:max-content!important}
+#screen-deckbuilder .simple .db-left-col{justify-content:flex-start;height:100%}
+#screen-reward .build-pill{position:static!important;transform:none!important;display:block;width:max-content;margin:0 auto 4px}
+@media (max-height:500px){
+ #screen-combat .portrait-frame{height:80px}
+ #screen-combat .player-zone{grid-template-columns:64px 130px}
+ #screen-combat .defenses-row{max-height:20px;overflow:hidden}
+ #screen-combat .btn-pile{width:34px!important;height:40px!important}
+ #screen-combat .energy-orb{bottom:62px!important}#screen-combat .btn-force{bottom:64px}
+}
+@media (max-width:700px) and (orientation:portrait){#screen-combat .btn-pile[onclick*="'discard'"]{left:190px!important}#screen-combat .btn-pile[onclick*="'draw'"]{left:136px!important}}
+#screen-menu .blade-btn{backdrop-filter:none!important}
+.logo-arte .corte,.logo-arte path[stroke="#fff"],.logo-arte path[fill="#fff"],.logo-arte line{display:none}
+@media (max-height:700px) and (min-width:701px){#screen-menu .menu-logo-main{font-size:3.2rem!important}#screen-menu .logo-arte{max-height:130px}#screen-menu .blade-btn{min-height:0!important;padding-block:8px!important}
+ body #screen-deckbuilder .db-slots-grid>.mini{width:84px;height:110px}#screen-deckbuilder .mini>.card{zoom:.56}}
+@media (min-width:701px) and (min-height:501px){body #screen-menu .menu-btn-stack{display:flex;flex-direction:column;gap:8px;width:min(380px,36vw)}
+body #screen-menu .menu-btn-stack .blade-btn{width:100%!important;justify-content:flex-start!important;transform:none!important;padding:clamp(9px,1.8vh,16px) 20px!important;font-size:clamp(15px,2.4vh,20px)!important;min-height:0!important}
+body #screen-menu .menu-btn-stack .blade-btn.play{font-size:clamp(20px,3.4vh,30px)!important}}
+@media (max-height:500px) and (orientation:landscape){
+ body #screen-menu .menu-left-col{padding-block:8px!important}
+ body #screen-menu .menu-btn-stack{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;gap:3px!important;width:220px!important;margin-top:6px}
+ body #screen-menu .menu-btn-stack .blade-btn{width:100%!important;flex:none!important;transform:none!important;padding:4px 10px!important;font-size:.75rem!important;justify-content:flex-start!important}
+}
+@media (max-height:500px) and (orientation:landscape){
+ #screen-menu#screen-menu .menu-left-col .menu-btn-stack{display:grid!important;grid-template-columns:200px 200px!important;grid-auto-flow:row!important;width:404px!important;gap:4px!important}
+ #screen-menu#screen-menu .menu-btn-stack .blade-btn{grid-column:auto!important;width:100%!important}
+}
