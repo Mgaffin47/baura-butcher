@@ -5,13 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BAURA BUTCHER — Roguelike Deckbuilder</title>
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/evolution.css">
 <link rel="stylesheet" href="css/intro-cinematic.css">
-<link rel="stylesheet" href="css/polish.css">
-<link rel="stylesheet" href="css/ui.css">
-<link rel="stylesheet" href="css/combate.css">
 <link rel="stylesheet" href="css/anim.css">
 <link rel="stylesheet" href="css/batalha.css">
-<link rel="stylesheet" href="css/batalha-palco.css">
+<link rel="stylesheet" href="css/hud.css">
+<link rel="stylesheet" href="css/impacto.css">
+<link rel="stylesheet" href="css/telas.css">
+<link rel="stylesheet" href="css/melhorias.css">
+<link rel="stylesheet" href="css/enciclopedia.css">
+<link rel="stylesheet" href="css/identidade.css">
 </head>
 <body class="theme-noir menu-layout-cover">
 <div id="opening-cinematic" role="dialog" aria-label="Abertura cinematográfica BAURA BUTCHER">
@@ -88,6 +91,7 @@
           <button class="blade-btn play" onclick="openChapterSelect()"><span class="btn-main-lbl"><span id="ico-menu-play"></span> JOGAR</span></button>
           <button class="blade-btn tutorial" onclick="openTutorialChooser()"><span class="btn-main-lbl"><span id="ico-menu-tut"></span> TUTORIAL</span></button>
           <button class="blade-btn changelog" onclick="openCompendium()"><span class="btn-main-lbl"><span id="ico-menu-comp"></span> COMPÊNDIO</span></button>
+          <button class="blade-btn" onclick="openEvolutionScreen()"><span class="btn-main-lbl">✦ EVOLUÇÃO</span></button>
           <button class="blade-btn" onclick="openSettingsScreen('screen-menu')"><span class="btn-main-lbl"><span id="ico-menu-cfg"></span> CONFIGURAÇÕES</span></button>
         </div>
       </div>
@@ -103,6 +107,8 @@
     </div>
     <div class="menu-tips-float"><div class="tip-text-box" id="menu-tip-text"></div></div>
   </section>
+
+  <section id="screen-evolution" class="screen"><div class="evolution-shell vec-panel"><div id="evolution-content"></div></div></section>
 
   <section id="screen-compendium" class="screen">
     <div class="compendium-shell vec-panel">
@@ -395,7 +401,6 @@
 </main>
 
 <div id="enemy-tutorial-overlay" aria-hidden="true"><div id="enemy-tutorial-content"></div></div>
-<div id="effects-tutorial-overlay" aria-hidden="true"><div class="effects-tutorial-panel"><div class="effects-tutorial-head"><span>BAURA BUTCHER // MANUAL DE COMBATE</span><button onclick="closeEffectsTutorial()" aria-label="Fechar">✕</button></div><div class="effects-tutorial-kicker">TUTORIAL ANIMADO • EFEITOS</div><h2 id="fx-tut-title">Buffs &amp; Debuffs</h2><div class="fx-tut-stage"><div id="fx-tut-symbol" class="fx-tut-symbol">✦</div><div id="fx-tut-tags" class="fx-tut-tags"></div></div><p id="fx-tut-desc"></p><div class="fx-tut-meta" id="fx-tut-meta"></div><div class="fx-tut-controls"><span id="fx-tut-count">01 / 08</span><button onclick="prevEffectsTutorial()">← Anterior</button><button class="fx-tut-next" onclick="nextEffectsTutorial()">Próximo efeito →</button></div></div></div>
 <div id="deck-tutorial-overlay" aria-hidden="true"><div class="deck-tutorial-card"><div class="deck-tutorial-kicker">GUIA DE MONTAGEM • BAURA BUTCHER</div><div class="deck-tutorial-progress"><span id="db-tut-progress"></span></div><h3 id="db-tut-title">Monte seu baralho</h3><p id="db-tut-text"></p><div class="deck-tutorial-footer"><span id="db-tut-count">PASSO 1/6</span><div><button class="btn-top" onclick="closeDeckBuilderTutorial()">Sair</button><button class="btn-primary" id="db-tut-next" onclick="nextDeckBuilderTutorial()">Próximo</button></div></div></div></div>
 <div id="tooltip"></div>
 <div id="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal-box vec-panel"><div class="modal-head"><h3 id="modal-title">Baralho</h3><button class="btn-top" onclick="closeModal()">Fechar</button></div><div class="modal-body" id="modal-body"></div></div></div>
@@ -407,6 +412,7 @@
 <script src="js/cards.js"></script>
 <script src="js/hero.js"></script>
 <script src="js/arte.js"></script>
+<script src="js/evolution.js"></script>
 <script src="js/game.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/anim.js"></script>
@@ -417,5 +423,17 @@
 <script src="js/enemy-tutorial.js"></script>
 <script src="js/effects-tutorial.js"></script>
 <script src="js/intro-cinematic.js"></script>
+<script src="js/icones-jogo.js"></script>
+<script src="js/impacto.js"></script>
+<script src="js/visual.js"></script>
+<script src="js/cenas.js"></script>
+<script src="js/telas.js"></script>
+<script src="js/hud.js"></script>
+<script src="js/icones-unicos.js"></script>
+<script src="js/arvore.js"></script>
+<script src="js/melhorias.js"></script>
+<script src="js/extras.js"></script>
+<script src="js/evolucao-extras.js"></script>
+<script src="js/sons.js"></script>
 </body>
 </html>
